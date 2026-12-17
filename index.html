@@ -1200,30 +1200,25 @@ compatibility_date = "2026-01-01"
         }
 
         function renderBannerSlider() {
-            const track = document.getElementById('banner-slider-track');
-            const dots = document.getElementById('banner-dots');
-            const banners = appState.banners;
-            if (!banners.length) return;
-            if (currentBannerIdx >= banners.length) currentBannerIdx = 0;
+    const track = document.getElementById('banner-slider-track');
+    const dots = document.getElementById('banner-dots');
+    const banners = appState.banners;
+    if (!banners.length) return;
+    if (currentBannerIdx >= banners.length) currentBannerIdx = 0;
 
-            track.innerHTML = banners.map(b => `
-                <div class="w-full shrink-0 relative h-56 sm:h-72 md:h-96">
-                    <img src="${b.image}" alt="${b.title}" onerror="this.src='https://placehold.co/1200x450/09102e/00f0ff?text=Banner+Promo'" class="w-full h-full object-cover opacity-55">
-                    <div class="absolute inset-0 bg-gradient-to-r from-[#050714]/95 via-[#09102e]/65 to-transparent flex flex-col justify-center px-6 sm:px-12 md:px-16">
-                        <span class="inline-block w-fit px-3 py-1 rounded-full bg-neon-red text-white text-[10px] sm:text-xs font-bold tracking-wider uppercase mb-2.5 shadow-[0_0_12px_rgba(255,30,86,0.5)]">${b.badge || 'INFO TERBARU'}</span>
-                        <h2 class="font-display font-extrabold text-xl sm:text-3xl md:text-4xl text-white max-w-2xl leading-tight drop-shadow-[0_0_10px_rgba(0,240,255,0.4)]">${b.title}</h2>
-                        <p class="text-xs sm:text-sm md:text-base text-cyan-100/90 max-w-xl mt-2 line-clamp-2">${b.subtitle}</p>
-                    </div>
-                </div>
-            `).join('');
+    track.innerHTML = banners.map(b => `
+        <div class="w-full shrink-0 relative h-56 sm:h-72 md:h-96 bg-slate-950">
+            <img src="${b.image}" alt="${b.title || 'Banner'}" onerror="this.src='https://placehold.co/1200x450/09102e/00f0ff?text=Banner'" class="w-full h-full object-cover">
+        </div>
+    `).join('');
 
-            dots.innerHTML = banners.map((_, i) => `
-                <button onclick="goToBanner(${i})" aria-label="Slide ${i + 1}" class="h-2 rounded-full transition-all ${i === currentBannerIdx ? 'w-7 bg-neon-cyan shadow-[0_0_10px_#00f0ff]' : 'w-2 bg-white/40 hover:bg-white/80'}"></button>
-            `).join('');
+    dots.innerHTML = banners.map((_, i) => `
+        <button onclick="goToBanner(${i})" aria-label="Slide ${i + 1}" class="h-2 rounded-full transition-all ${i === currentBannerIdx ? 'w-7 bg-neon-cyan shadow-[0_0_10px_#00f0ff]' : 'w-2 bg-white/50 hover:bg-white/90'}"></button>
+    `).join('');
 
-            updateBannerPosition();
-            resetBannerAutoplay();
-        }
+    updateBannerPosition();
+    resetBannerAutoplay();
+}
 
         function updateBannerPosition() {
             const track = document.getElementById('banner-slider-track');
@@ -1879,6 +1874,18 @@ Mohon info proses selanjutnya. Terima kasih!`;
             renderPagesAndTestimonials();
             lucide.createIcons();
         });
+
+        function copyCurrentStateAsDefault() {
+    const jsonStr = JSON.stringify(appState, null, 4);
+    const textarea = document.createElement('textarea');
+    textarea.value = `const DEFAULT_DATA = ${jsonStr};`;
+    document.body.appendChild(textarea);
+    textarea.select();
+    document.execCommand('copy');
+    document.body.removeChild(textarea);
+    showToast("Konfigurasi lengkap tersalin! Paste ke DEFAULT_DATA lalu upload ke GitHub.");
+}
+window.copyCurrentStateAsDefault = copyCurrentStateAsDefault;
     </script>
 </body>
 </html>
