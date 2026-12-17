@@ -1,0 +1,1840 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VidioHub & PPOB Digital — Portal Katalog Video AI & Layanan Terpadu</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        neon: {
+                            cyan: '#00f0ff',
+                            blue: '#0066ff',
+                            red: '#ff1e56',
+                            gold: '#ffcc00',
+                            purple: '#9d00ff'
+                        },
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            500: '#00f0ff',
+                            600: '#0066ff',
+                            700: '#4338ca',
+                            900: '#090b1a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Latar belakang gradasi gelap bernuansa neon bersih (Acuan: Wibo AI Studio) */
+        body {
+            background: radial-gradient(circle at 15% 20%, rgba(255, 30, 86, 0.22) 0%, transparent 45%),
+                        radial-gradient(circle at 85% 30%, rgba(0, 240, 255, 0.22) 0%, transparent 45%),
+                        radial-gradient(circle at 50% 85%, rgba(0, 102, 255, 0.28) 0%, transparent 50%),
+                        linear-gradient(135deg, #050714 0%, #09102e 50%, #070517 100%);
+            background-attachment: fixed;
+            color: #f1f5f9;
+        }
+
+        /* Canvas animasi bintang bergerak maju ke arah luar */
+        #starfield-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* Efek Bingkai Neon Berpendar Bersih & Profesional */
+        .neon-card-cyan {
+            background: rgba(10, 17, 40, 0.72);
+            backdrop-filter: blur(12px);
+            border: 1.5px solid rgba(0, 240, 255, 0.45);
+            box-shadow: 0 0 12px rgba(0, 240, 255, 0.18), inset 0 0 8px rgba(0, 240, 255, 0.08);
+            transition: all 0.3s ease;
+        }
+        .neon-card-cyan:hover {
+            border-color: #00f0ff;
+            box-shadow: 0 0 22px rgba(0, 240, 255, 0.45), inset 0 0 12px rgba(0, 240, 255, 0.15);
+            transform: translateY(-2px);
+        }
+
+        .neon-card-red {
+            background: rgba(18, 10, 28, 0.75);
+            backdrop-filter: blur(12px);
+            border: 1.5px solid rgba(255, 30, 86, 0.55);
+            box-shadow: 0 0 14px rgba(255, 30, 86, 0.22), inset 0 0 8px rgba(255, 30, 86, 0.1);
+            transition: all 0.3s ease;
+        }
+        .neon-card-red:hover {
+            border-color: #ff1e56;
+            box-shadow: 0 0 24px rgba(255, 30, 86, 0.5);
+        }
+
+        .neon-card-gold {
+            background: rgba(20, 18, 28, 0.8);
+            backdrop-filter: blur(12px);
+            border: 1.5px solid rgba(255, 204, 0, 0.65);
+            box-shadow: 0 0 16px rgba(255, 204, 0, 0.25), inset 0 0 10px rgba(255, 204, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+        .neon-card-gold:hover {
+            border-color: #ffcc00;
+            box-shadow: 0 0 28px rgba(255, 204, 0, 0.55);
+        }
+
+        .neon-banner {
+            border: 2px solid rgba(0, 240, 255, 0.55);
+            box-shadow: 0 0 30px rgba(0, 102, 255, 0.35), 0 0 15px rgba(255, 30, 86, 0.25);
+        }
+
+        .glass-panel {
+            background: rgba(10, 16, 36, 0.78);
+            backdrop-filter: blur(14px);
+            border: 1px solid rgba(0, 240, 255, 0.28);
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.4);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #050714; }
+        ::-webkit-scrollbar-thumb { background: #0066ff; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #00f0ff; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        .banner-track {
+            transition: transform 0.65s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+    </style>
+</head>
+<body class="antialiased flex flex-col min-h-screen selection:bg-neon-cyan selection:text-slate-950">
+
+    <!-- Canvas Animasi Bintang Bergerak Maju ke Luar -->
+    <canvas id="starfield-canvas"></canvas>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- =====================================================================
+         1. HEADER & NAVIGASI PERMANEN
+    ====================================================================== -->
+    <header class="sticky top-0 z-40 bg-[#050819]/85 backdrop-blur-md border-b border-neon-cyan/30 shadow-[0_4px_25px_rgba(0,240,255,0.12)]">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+            <div class="flex items-start sm:items-center justify-between gap-3">
+                <!-- Sudut Kiri Atas: Logo Permanen (Diatur dari Admin) -->
+                <button onclick="navigateTo('beranda')" class="flex items-center gap-3 text-left group focus:outline-none">
+                    <div id="header-logo-wrapper" class="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-gradient-to-br from-neon-red via-purple-700 to-neon-blue flex items-center justify-center text-white font-display font-extrabold text-xl shadow-[0_0_15px_rgba(0,240,255,0.5)] border border-neon-cyan/60 overflow-hidden shrink-0 group-hover:scale-105 transition-transform">
+                        <span id="header-logo-fallback">VH</span>
+                        <img id="header-logo-img" src="" alt="Logo Web" class="hidden w-full h-full object-cover">
+                    </div>
+                    <div>
+                        <span id="header-site-name" class="block font-display font-extrabold text-lg sm:text-xl text-white tracking-tight leading-tight drop-shadow-[0_0_8px_rgba(0,240,255,0.5)]">VidioHub Digital</span>
+                        <span id="header-site-tagline" class="block text-xs text-cyan-200/80 font-medium">Portal Konten Video AI, Voucher & PPOB</span>
+                    </div>
+                </button>
+
+                <!-- Sudut Kanan Atas: Petunjuk Waktu & Tombol Admin di Bawahnya -->
+                <div class="flex flex-col items-end shrink-0">
+                    <div class="flex items-center gap-1.5 text-xs font-semibold text-cyan-100 bg-slate-900/90 px-2.5 py-1 rounded-lg border border-neon-cyan/40 shadow-[0_0_10px_rgba(0,240,255,0.15)]">
+                        <i data-lucide="clock" class="w-3.5 h-3.5 text-neon-cyan"></i>
+                        <span id="live-clock" class="tabular-nums">Memuat waktu...</span>
+                    </div>
+                    <button onclick="openAdminModal()" class="mt-1.5 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-gradient-to-r from-neon-blue to-indigo-600 hover:from-neon-cyan hover:to-blue-500 hover:text-slate-950 text-white border border-neon-cyan/50 shadow-[0_0_12px_rgba(0,102,255,0.4)] transition-all active:scale-95">
+                        <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+                        <span>Admin Panel</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Menu Bar Navigasi Utama -->
+            <nav aria-label="Menu Utama" class="mt-3 pt-2.5 border-t border-white/10 flex items-center justify-between gap-2 overflow-x-auto no-scrollbar">
+                <div class="flex items-center gap-1.5 sm:gap-2">
+                    <button onclick="navigateTo('beranda')" data-nav="beranda" class="nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all whitespace-nowrap flex items-center gap-1.5 bg-gradient-to-r from-neon-cyan to-blue-600 text-slate-950 shadow-[0_0_14px_rgba(0,240,255,0.4)]">
+                        <i data-lucide="home" class="w-4 h-4"></i>
+                        <span>Beranda</span>
+                    </button>
+                    <button onclick="navigateTo('tentang')" data-nav="tentang" class="nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all whitespace-nowrap flex items-center gap-1.5 text-slate-200 hover:bg-white/10 border border-transparent hover:border-neon-cyan/40">
+                        <i data-lucide="info" class="w-4 h-4"></i>
+                        <span>Tentang Kami</span>
+                    </button>
+                    <button onclick="navigateTo('transaksi')" data-nav="transaksi" class="nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all whitespace-nowrap flex items-center gap-1.5 text-slate-200 hover:bg-white/10 border border-transparent hover:border-neon-cyan/40">
+                        <i data-lucide="receipt" class="w-4 h-4"></i>
+                        <span>Cek Transaksi</span>
+                    </button>
+                    <button onclick="navigateTo('leaderboard')" data-nav="leaderboard" class="nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all whitespace-nowrap flex items-center gap-1.5 text-slate-200 hover:bg-white/10 border border-transparent hover:border-neon-cyan/40">
+                        <i data-lucide="trophy" class="w-4 h-4"></i>
+                        <span>Leaderboard</span>
+                    </button>
+                    <button onclick="navigateTo('galeri')" data-nav="galeri" class="nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all whitespace-nowrap flex items-center gap-1.5 text-slate-200 hover:bg-white/10 border border-transparent hover:border-neon-red/50">
+                        <i data-lucide="clapperboard" class="w-4 h-4"></i>
+                        <span>Galeri Video</span>
+                    </button>
+                </div>
+
+                <button onclick="openQuickOrderModal()" class="hidden md:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-extrabold bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow-[0_0_15px_rgba(16,185,129,0.45)] transition-all shrink-0">
+                    <i data-lucide="shopping-bag" class="w-3.5 h-3.5"></i>
+                    <span>Form Pemesanan Cepat</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- =====================================================================
+         MAIN CONTENT CONTAINER (SPA VIEWS)
+    ====================================================================== -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+        <!-- =================================================================
+             VIEW 1: HALAMAN UTAMA (BERANDA)
+        ================================================================== -->
+        <section id="view-beranda" class="spa-view space-y-10">
+            
+            <!-- A. HERO BANNER SLIDER BESAR (Auto-slide Kiri ke Kanan 5 Detik + Manual) -->
+            <div class="relative rounded-2xl overflow-hidden bg-slate-950 neon-banner group">
+                <div id="banner-slider-track" class="banner-track flex w-full">
+                    <!-- Slides dirender via JS -->
+                </div>
+
+                <button onclick="prevBanner()" aria-label="Banner Sebelumnya" class="absolute left-3 sm:left-4 top-1/2 -translate-y-1/2 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-black/55 hover:bg-neon-cyan hover:text-slate-950 text-white border border-neon-cyan/50 backdrop-blur-sm flex items-center justify-center transition-all opacity-90 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100">
+                    <i data-lucide="chevron-left" class="w-6 h-6"></i>
+                </button>
+                <button onclick="nextBanner()" aria-label="Banner Berikutnya" class="absolute right-3 sm:right-4 top-1/2 -translate-y-1/2 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-black/55 hover:bg-neon-cyan hover:text-slate-950 text-white border border-neon-cyan/50 backdrop-blur-sm flex items-center justify-center transition-all opacity-90 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100">
+                    <i data-lucide="chevron-right" class="w-6 h-6"></i>
+                </button>
+
+                <div class="absolute bottom-3 sm:bottom-4 left-0 right-0 flex items-center justify-center gap-2 z-10" id="banner-dots"></div>
+            </div>
+
+            <!-- B. SECTION VIDEO TERPOPULER / FYP (3x3) -->
+            <div>
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-9 h-9 rounded-xl bg-neon-red/20 border border-neon-red/60 text-neon-red flex items-center justify-center shadow-[0_0_12px_rgba(255,30,86,0.3)]">
+                            <i data-lucide="flame" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h2 id="fyp-section-title" class="font-display font-extrabold text-xl sm:text-2xl text-white drop-shadow-[0_0_8px_rgba(0,240,255,0.35)]">Video Terpopuler & FYP</h2>
+                            <p class="text-xs sm:text-sm text-cyan-100/70">Kurasi pilihan utama yang sedang tren (3 kolom x 3 baris)</p>
+                        </div>
+                    </div>
+                    <button onclick="navigateTo('galeri')" class="self-start sm:self-auto inline-flex items-center gap-1.5 text-xs font-bold text-slate-950 bg-neon-cyan hover:bg-white px-3.5 py-2 rounded-xl shadow-[0_0_14px_rgba(0,240,255,0.4)] transition-all">
+                        <span>Lihat Galeri Video AI</span>
+                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </button>
+                </div>
+
+                <!-- Grid 3x3 -->
+                <div id="fyp-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+            </div>
+
+            <!-- C. MENU BAR KATEGORI VIDEO & KATALOG 4x3 -->
+            <div class="pt-4 border-t border-white/10">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+                    <div>
+                        <h2 class="font-display font-extrabold text-xl sm:text-2xl text-white drop-shadow-[0_0_8px_rgba(0,240,255,0.35)]">Katalog Paket, Voucher & PPOB</h2>
+                        <p class="text-xs sm:text-sm text-cyan-100/70">Pilih kategori di bawah ini untuk memfilter layanan (4 kolom x 3 baris)</p>
+                    </div>
+
+                    <div id="category-tabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+                        <button onclick="filterCategory('Semua')" data-cat="Semua" class="cat-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-neon-cyan text-slate-950 shadow-[0_0_12px_rgba(0,240,255,0.45)] whitespace-nowrap transition-all">Semua</button>
+                        <button onclick="filterCategory('Paket 1')" data-cat="Paket 1" class="cat-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900/70 text-cyan-100 border border-neon-cyan/30 hover:border-neon-cyan whitespace-nowrap transition-all">Paket 1</button>
+                        <button onclick="filterCategory('Paket 2')" data-cat="Paket 2" class="cat-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900/70 text-cyan-100 border border-neon-cyan/30 hover:border-neon-cyan whitespace-nowrap transition-all">Paket 2</button>
+                        <button onclick="filterCategory('Paket 3')" data-cat="Paket 3" class="cat-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900/70 text-cyan-100 border border-neon-cyan/30 hover:border-neon-cyan whitespace-nowrap transition-all">Paket 3</button>
+                        <button onclick="filterCategory('Voucher')" data-cat="Voucher" class="cat-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900/70 text-cyan-100 border border-neon-cyan/30 hover:border-neon-cyan whitespace-nowrap transition-all">Voucher</button>
+                        <button onclick="filterCategory('PPOB')" data-cat="PPOB" class="cat-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900/70 text-cyan-100 border border-neon-cyan/30 hover:border-neon-cyan whitespace-nowrap transition-all">PPOB (Pulsa & Data)</button>
+                    </div>
+                </div>
+
+                <!-- Grid 4x3 -->
+                <div id="catalog-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5"></div>
+            </div>
+        </section>
+
+        <!-- =================================================================
+             VIEW 2: HALAMAN GALERI VIDEO (4x4 — HEMAT 20s, STANDAR 30s, PREMIUM 1m)
+        ================================================================== -->
+        <section id="view-galeri" class="spa-view hidden space-y-6">
+            <div class="glass-panel rounded-2xl p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div>
+                    <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-neon-red/20 border border-neon-red/60 text-rose-200 text-xs font-bold mb-2">
+                        <i data-lucide="film" class="w-3.5 h-3.5 text-neon-red"></i>
+                        <span>Galeri Video AI & Potongan Adegan</span>
+                    </div>
+                    <h1 class="font-display font-extrabold text-2xl sm:text-3xl text-white">Galeri Video Eksklusif (4x4)</h1>
+                    <p class="text-sm text-cyan-100/80 mt-0.5">Pilih kategori durasi: <strong>HEMAT (20 detik)</strong>, <strong>STANDAR (30 detik)</strong>, atau <strong>PREMIUM (1 menit)</strong>. Klik video untuk mode presentasi & pemesanan langsung via WA.</p>
+                </div>
+                <button onclick="navigateTo('beranda')" class="self-start lg:self-auto inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-neon-cyan hover:text-slate-950 text-white border border-neon-cyan/40 text-xs sm:text-sm font-bold transition-all shrink-0">
+                    <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                    <span>Kembali ke Beranda</span>
+                </button>
+            </div>
+
+            <!-- Filter Kategori Durasi Galeri (HEMAT 20s, STANDAR 30s, PREMIUM 1m) -->
+            <div class="flex flex-wrap items-center gap-2.5">
+                <button onclick="filterGalleryDuration('Semua')" data-galdur="Semua" class="gal-filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-neon-cyan text-slate-950 shadow-[0_0_15px_rgba(0,240,255,0.45)] transition-all">Semua Durasi</button>
+                <button onclick="filterGalleryDuration('HEMAT')" data-galdur="HEMAT" class="gal-filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-900/80 text-rose-200 border border-neon-red/60 hover:bg-neon-red hover:text-white transition-all">HEMAT • 20 Detik</button>
+                <button onclick="filterGalleryDuration('STANDAR')" data-galdur="STANDAR" class="gal-filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-900/80 text-amber-200 border border-neon-gold/70 hover:bg-neon-gold hover:text-slate-950 transition-all">★ STANDAR • 30 Detik</button>
+                <button onclick="filterGalleryDuration('PREMIUM')" data-galdur="PREMIUM" class="gal-filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-900/80 text-cyan-200 border border-neon-cyan/60 hover:bg-neon-cyan hover:text-slate-950 transition-all">PREMIUM • 1 Menit</button>
+            </div>
+
+            <!-- Grid 4x4 -->
+            <div id="gallery-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5"></div>
+        </section>
+
+        <!-- =================================================================
+             VIEW 3: HALAMAN TENTANG KAMI
+        ================================================================== -->
+        <section id="view-tentang" class="spa-view hidden space-y-6">
+            <div class="glass-panel rounded-2xl p-6 sm:p-8">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-white/10">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-neon-cyan">Profil & Informasi</span>
+                        <h1 class="font-display font-extrabold text-2xl sm:text-3xl text-white mt-1">Tentang Kami</h1>
+                    </div>
+                    <button onclick="navigateTo('beranda')" class="self-start inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-neon-cyan hover:text-slate-950 text-white text-xs sm:text-sm font-semibold transition-all">
+                        <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                        <span>Kembali ke Beranda</span>
+                    </button>
+                </div>
+                <div id="tentang-kami-content" class="mt-6 text-slate-200 leading-relaxed"></div>
+            </div>
+        </section>
+
+        <!-- =================================================================
+             VIEW 4: HALAMAN CEK TRANSAKSI
+        ================================================================== -->
+        <section id="view-transaksi" class="spa-view hidden space-y-6">
+            <div class="glass-panel rounded-2xl p-6 sm:p-8">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-white/10">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">Real-Time Order Log</span>
+                        <h1 class="font-display font-extrabold text-2xl sm:text-3xl text-white mt-1">Cek Status Transaksi</h1>
+                        <p class="text-sm text-cyan-100/70 mt-1">Data terbentuk otomatis dari riwayat pemesanan konsumen maupun input Admin.</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button onclick="openQuickOrderModal()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-bold transition-all">
+                            <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                            <span>Buat Pesanan Baru</span>
+                        </button>
+                        <button onclick="navigateTo('beranda')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-neon-cyan hover:text-slate-950 text-white text-xs sm:text-sm font-semibold transition-all">
+                            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                            <span>Kembali ke Beranda</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="mt-6 relative">
+                    <i data-lucide="search" class="w-4 h-4 text-neon-cyan absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                    <input type="text" id="search-trx-input" oninput="renderTransactions()" placeholder="Cari berdasarkan ID Order, Nama Pemesan, No WA, atau Produk..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-950/70 border border-neon-cyan/40 text-white text-sm placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-neon-cyan">
+                </div>
+
+                <div class="mt-6 overflow-x-auto rounded-xl border border-white/15">
+                    <table class="w-full text-left border-collapse text-sm">
+                        <thead>
+                            <tr class="bg-slate-900/90 border-b border-neon-cyan/30 text-neon-cyan font-bold text-xs uppercase">
+                                <th class="py-3.5 px-4">ID Order & Waktu</th>
+                                <th class="py-3.5 px-4">Konsumen</th>
+                                <th class="py-3.5 px-4">Item / Paket</th>
+                                <th class="py-3.5 px-4">Kategori</th>
+                                <th class="py-3.5 px-4">Total</th>
+                                <th class="py-3.5 px-4">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="transactions-table-body" class="divide-y divide-white/10 text-slate-200"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- =================================================================
+             VIEW 5: HALAMAN LEADERBOARD
+        ================================================================== -->
+        <section id="view-leaderboard" class="spa-view hidden space-y-6">
+            <div class="glass-panel rounded-2xl p-6 sm:p-8">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-white/10">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-neon-gold">Statistik Terlaris</span>
+                        <h1 class="font-display font-extrabold text-2xl sm:text-3xl text-white mt-1">Leaderboard Produk & Kategori</h1>
+                        <p class="text-sm text-cyan-100/70 mt-1">Dihitung secara otomatis berdasarkan akumulasi histori log pemesanan konsumen.</p>
+                    </div>
+                    <button onclick="navigateTo('beranda')" class="self-start inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-neon-cyan hover:text-slate-950 text-white text-xs sm:text-sm font-semibold transition-all">
+                        <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                        <span>Kembali ke Beranda</span>
+                    </button>
+                </div>
+
+                <div class="mt-6 grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="bg-slate-950/60 rounded-2xl p-5 border border-neon-gold/40">
+                        <h2 class="font-display font-bold text-lg text-white flex items-center gap-2 mb-4">
+                            <i data-lucide="award" class="w-5 h-5 text-neon-gold"></i>
+                            <span>Top Produk Video / Layanan Terlaris</span>
+                        </h2>
+                        <div id="leaderboard-products" class="space-y-3"></div>
+                    </div>
+                    <div class="bg-slate-950/60 rounded-2xl p-5 border border-neon-cyan/40">
+                        <h2 class="font-display font-bold text-lg text-white flex items-center gap-2 mb-4">
+                            <i data-lucide="bar-chart-3" class="w-5 h-5 text-neon-cyan"></i>
+                            <span>Kategori Paling Diminati</span>
+                        </h2>
+                        <div id="leaderboard-categories" class="space-y-3"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =================================================================
+             VIEW 6: HALAMAN HUBUNGI KAMI & ULASAN
+        ================================================================== -->
+        <section id="view-hubungi" class="spa-view hidden space-y-6">
+            <div class="glass-panel rounded-2xl p-6 sm:p-8">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-white/10">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-neon-cyan">Layanan Bantuan & Apresiasi</span>
+                        <h1 class="font-display font-extrabold text-2xl sm:text-3xl text-white mt-1">Hubungi Kami & Ulasan Konsumen</h1>
+                    </div>
+                    <button onclick="navigateTo('beranda')" class="self-start inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-neon-cyan hover:text-slate-950 text-white text-xs sm:text-sm font-semibold transition-all">
+                        <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                        <span>Kembali ke Beranda</span>
+                    </button>
+                </div>
+
+                <div class="mt-6 grid grid-cols-1 lg:grid-cols-12 gap-8">
+                    <div class="lg:col-span-6 space-y-4">
+                        <div class="p-5 rounded-2xl bg-slate-950/65 border border-neon-cyan/40">
+                            <h2 class="font-display font-bold text-lg text-white mb-1">Kirim Pertanyaan atau Kendala ke WhatsApp</h2>
+                            <p class="text-xs text-cyan-100/75 mb-4">Isi formulir di bawah ini, pesan akan otomatis diteruskan ke nomor WhatsApp Admin (6281221413158).</p>
+                            
+                            <form onsubmit="handleContactSubmit(event)" class="space-y-3.5">
+                                <div>
+                                    <label class="block text-xs font-bold text-cyan-100 mb-1">Nama Lengkap</label>
+                                    <input type="text" id="contact-name" required placeholder="Masukkan nama Anda" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-white/20 text-white text-sm focus:outline-none focus:ring-2 focus:ring-neon-cyan">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-cyan-100 mb-1">Nomor WhatsApp Anda</label>
+                                    <input type="tel" id="contact-wa" required placeholder="Contoh: 081234567890" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-white/20 text-white text-sm focus:outline-none focus:ring-2 focus:ring-neon-cyan">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-cyan-100 mb-1">Kendala atau Pertanyaan Cara Pemesanan</label>
+                                    <textarea id="contact-message" rows="4" required placeholder="Tuliskan kendala transaksi, pertanyaan paket video, atau panduan cara pemesanan..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-white/20 text-white text-sm focus:outline-none focus:ring-2 focus:ring-neon-cyan"></textarea>
+                                </div>
+                                <button type="submit" class="w-full py-3 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm flex items-center justify-center gap-2 shadow-[0_0_16px_rgba(16,185,129,0.45)] transition-all">
+                                    <i data-lucide="send" class="w-4 h-4"></i>
+                                    <span>Kirim Pesan via WhatsApp</span>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-6 space-y-4">
+                        <div class="p-5 rounded-2xl bg-gradient-to-br from-neon-red/30 via-slate-900 to-neon-blue/30 border border-neon-gold/50 text-white">
+                            <div class="flex items-center gap-2 text-neon-gold mb-2">
+                                <i data-lucide="heart-handshake" class="w-5 h-5"></i>
+                                <span class="text-xs font-bold uppercase tracking-wider">Terima Kasih Pelanggan Setia</span>
+                            </div>
+                            <h3 class="font-display font-bold text-lg">Apresiasi & Kepercayaan Anda adalah Prioritas Kami</h3>
+                            <p class="text-xs text-slate-200 mt-1.5 leading-relaxed">Terima kasih telah mempercayakan kebutuhan konten video AI, voucher hiburan, dan layanan PPOB Anda kepada kami.</p>
+                        </div>
+                        <div class="space-y-3" id="testimonials-list"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =================================================================
+             VIEW 7: HALAMAN DAFTAR HARGA
+        ================================================================== -->
+        <section id="view-harga" class="spa-view hidden space-y-6">
+            <div class="glass-panel rounded-2xl p-6 sm:p-8">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-white/10">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-neon-cyan">Dukungan & Katalog Tarif</span>
+                        <h1 class="font-display font-extrabold text-2xl sm:text-3xl text-white mt-1">Daftar Harga Layanan & Paket</h1>
+                        <p class="text-sm text-cyan-100/70 mt-1">Tabel harga resmi per tingkatan akun (diperbarui melalui Admin & sinkronisasi form pemesanan).</p>
+                    </div>
+                    <button onclick="navigateTo('beranda')" class="self-start inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-neon-cyan hover:text-slate-950 text-white text-xs sm:text-sm font-semibold transition-all">
+                        <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                        <span>Kembali ke Beranda</span>
+                    </button>
+                </div>
+
+                <div class="mt-6 overflow-x-auto rounded-xl border border-neon-cyan/30">
+                    <table class="w-full text-left border-collapse text-sm">
+                        <thead>
+                            <tr class="bg-slate-950/90 text-neon-cyan font-bold text-xs uppercase tracking-wider border-b border-neon-cyan/30">
+                                <th class="py-3.5 px-4">Code</th>
+                                <th class="py-3.5 px-4">Item</th>
+                                <th class="py-3.5 px-4">Member</th>
+                                <th class="py-3.5 px-4">Silver</th>
+                                <th class="py-3.5 px-4">Gold</th>
+                                <th class="py-3.5 px-4">VIP</th>
+                                <th class="py-3.5 px-4">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="price-list-tbody" class="divide-y divide-white/10 text-slate-200"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- =================================================================
+             VIEW 8: HALAMAN LEGALITAS
+        ================================================================== -->
+        <section id="view-legalitas" class="spa-view hidden space-y-6">
+            <div class="glass-panel rounded-2xl p-6 sm:p-8">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-white/10">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-cyan-300">Dokumen Legalitas Resmi</span>
+                        <h1 id="legalitas-title" class="font-display font-extrabold text-2xl sm:text-3xl text-white mt-1">Kebijakan Pribadi</h1>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button onclick="openLegalitas('privasi')" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/20 text-white">Kebijakan Pribadi</button>
+                        <button onclick="openLegalitas('syarat')" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/20 text-white">Syarat & Ketentuan</button>
+                        <button onclick="navigateTo('beranda')" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-neon-cyan text-slate-950 text-xs font-bold">
+                            <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+                            <span>Beranda</span>
+                        </button>
+                    </div>
+                </div>
+                <div id="legalitas-content" class="mt-6 text-slate-200 leading-relaxed"></div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- =====================================================================
+         FOOTER UTAMA
+    ====================================================================== -->
+    <footer class="bg-[#040613]/95 text-slate-300 border-t border-neon-cyan/30 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                <div class="space-y-3">
+                    <div class="flex items-center gap-2.5 text-white">
+                        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-neon-red to-neon-blue flex items-center justify-center font-display font-extrabold text-base border border-neon-cyan/50">VH</div>
+                        <span id="footer-site-name" class="font-display font-extrabold text-lg">VidioHub Digital</span>
+                    </div>
+                    <p class="text-xs text-slate-400 leading-relaxed">
+                        Platform terpadu penyedia paket video AI, voucher hiburan, serta layanan PPOB pulsa & paket data dengan sistem pemrosesan cepat dan transparan.
+                    </p>
+                </div>
+
+                <div>
+                    <h3 class="font-display font-bold text-neon-cyan text-sm uppercase tracking-wider mb-4">Peta Situs</h3>
+                    <ul class="space-y-2.5 text-sm">
+                        <li><button onclick="navigateTo('beranda')" class="hover:text-neon-cyan transition-colors flex items-center gap-2"><i data-lucide="chevron-right" class="w-3.5 h-3.5 text-neon-cyan"></i><span>Beranda</span></button></li>
+                        <li><button onclick="navigateTo('transaksi')" class="hover:text-neon-cyan transition-colors flex items-center gap-2"><i data-lucide="chevron-right" class="w-3.5 h-3.5 text-neon-cyan"></i><span>Cek Transaksi</span></button></li>
+                        <li><button onclick="navigateTo('leaderboard')" class="hover:text-neon-cyan transition-colors flex items-center gap-2"><i data-lucide="chevron-right" class="w-3.5 h-3.5 text-neon-cyan"></i><span>Leaderboard</span></button></li>
+                        <li><button onclick="navigateTo('hubungi')" class="hover:text-neon-cyan transition-colors flex items-center gap-2"><i data-lucide="chevron-right" class="w-3.5 h-3.5 text-neon-cyan"></i><span>Hubungi Kami & Ulasan</span></button></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h3 class="font-display font-bold text-neon-cyan text-sm uppercase tracking-wider mb-4">Dukungan</h3>
+                    <ul class="space-y-2.5 text-sm">
+                        <li><button onclick="navigateTo('harga')" class="hover:text-emerald-400 transition-colors flex items-center gap-2"><i data-lucide="chevron-right" class="w-3.5 h-3.5 text-emerald-400"></i><span>Daftar Harga</span></button></li>
+                        <li><button onclick="navigateTo('galeri')" class="hover:text-emerald-400 transition-colors flex items-center gap-2"><i data-lucide="chevron-right" class="w-3.5 h-3.5 text-emerald-400"></i><span>Galeri Video AI</span></button></li>
+                        <li><button onclick="openQuickOrderModal()" class="hover:text-emerald-400 transition-colors flex items-center gap-2"><i data-lucide="chevron-right" class="w-3.5 h-3.5 text-emerald-400"></i><span>Form Pemesanan Langsung</span></button></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h3 class="font-display font-bold text-neon-cyan text-sm uppercase tracking-wider mb-4">Legalitas</h3>
+                    <ul class="space-y-2.5 text-sm">
+                        <li><button onclick="openLegalitas('privasi')" class="hover:text-neon-gold transition-colors flex items-center gap-2"><i data-lucide="shield" class="w-3.5 h-3.5 text-neon-gold"></i><span>Kebijakan Pribadi</span></button></li>
+                        <li><button onclick="openLegalitas('syarat')" class="hover:text-neon-gold transition-colors flex items-center gap-2"><i data-lucide="file-text" class="w-3.5 h-3.5 text-neon-gold"></i><span>Syarat & Ketentuan</span></button></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="mt-10 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
+                <p>&copy; <span id="footer-year">2026</span> <span id="footer-copy-name">VidioHub Digital</span>. Hak Cipta Dilindungi.</p>
+                <p class="text-cyan-300/60">WhatsApp Admin: 0812-2141-3158 • Siap Deploy GitHub & Cloudflare</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- =====================================================================
+         MODAL 1: PRESENTASI VIDEO GALERI
+    ====================================================================== -->
+    <div id="video-presentation-modal" class="fixed inset-0 z-50 hidden bg-slate-950/92 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-[#090f26] border-2 border-neon-cyan rounded-2xl max-w-4xl w-full overflow-hidden shadow-[0_0_40px_rgba(0,240,255,0.3)] my-auto">
+            <div class="flex items-center justify-between px-5 py-3.5 border-b border-white/10 bg-slate-950/80">
+                <div class="flex items-center gap-2">
+                    <span class="px-2.5 py-0.5 rounded-full bg-neon-red text-white text-[11px] font-bold uppercase">Mode Presentasi</span>
+                    <span id="pres-duration-badge" class="text-xs text-cyan-200 font-semibold">HEMAT • 20 Detik</span>
+                </div>
+                <button onclick="closeVideoPresentation()" class="p-1.5 rounded-lg bg-slate-800 hover:bg-neon-red text-slate-200 hover:text-white transition-colors">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="aspect-video w-full bg-black relative" id="pres-video-container"></div>
+
+            <div class="p-5 sm:p-6 text-white space-y-5">
+                <div class="flex flex-col md:flex-row md:items-start justify-between gap-4">
+                    <div>
+                        <h3 id="pres-title" class="font-display font-extrabold text-xl sm:text-2xl text-white">Judul Video</h3>
+                        <p id="pres-duration-text" class="text-xs sm:text-sm text-cyan-200 mt-1 flex items-center gap-1.5">
+                            <i data-lucide="clock" class="w-4 h-4 text-neon-cyan"></i>
+                            <span>Kategori & Durasi Video</span>
+                        </p>
+                    </div>
+
+                    <div class="bg-slate-900/90 border border-neon-gold/60 px-4 py-3 rounded-xl shadow-[0_0_15px_rgba(255,204,0,0.2)] shrink-0">
+                        <span class="block text-[11px] uppercase tracking-wider text-neon-gold font-bold">Harga Promo Spesial</span>
+                        <div class="flex items-baseline gap-2.5 mt-0.5">
+                            <span id="pres-promo-price" class="font-display font-extrabold text-2xl text-white">Rp 50.000</span>
+                            <span id="pres-strike-price" class="text-sm text-slate-400 line-through">Rp 85.000</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="p-4 rounded-xl bg-slate-900/70 border border-neon-cyan/30">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-neon-cyan mb-1.5 flex items-center gap-1.5">
+                        <i data-lucide="info" class="w-4 h-4"></i>
+                        <span>Cara Pemesanan</span>
+                    </h4>
+                    <p id="pres-how-to-order" class="text-xs sm:text-sm text-slate-200 leading-relaxed"></p>
+                </div>
+
+                <div class="flex flex-col sm:flex-row items-center justify-end gap-3 pt-2">
+                    <button onclick="closeVideoPresentation()" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-sm font-semibold transition-colors">
+                        Tutup Presentasi
+                    </button>
+                    <button id="pres-order-btn" class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-extrabold flex items-center justify-center gap-2 shadow-[0_0_18px_rgba(16,185,129,0.5)] transition-all">
+                        <i data-lucide="message-circle" class="w-4 h-4"></i>
+                        <span>Pesan Video Ini via WA</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         MODAL 2: FORM PEMESANAN KONSUMEN (OTOMATIS KIRIM WA 6281221413158)
+    ====================================================================== -->
+    <div id="order-modal" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-[#0b132b] border border-neon-cyan rounded-2xl max-w-md w-full p-6 shadow-[0_0_30px_rgba(0,240,255,0.25)] my-auto text-white">
+            <div class="flex items-center justify-between pb-4 border-b border-white/10">
+                <div>
+                    <h3 class="font-display font-extrabold text-lg text-white">Form Pemesanan Layanan</h3>
+                    <p class="text-xs text-cyan-200/80">Tercatat otomatis & langsung terhubung ke WA Admin</p>
+                </div>
+                <button onclick="closeOrderModal()" class="p-1.5 rounded-lg bg-white/10 hover:bg-neon-red text-slate-200">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form onsubmit="submitConsumerOrder(event)" class="mt-4 space-y-3.5">
+                <div>
+                    <label class="block text-xs font-bold text-cyan-100 mb-1">Nama Konsumen</label>
+                    <input type="text" id="order-customer-name" required placeholder="Nama lengkap Anda" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/20 text-white text-sm focus:ring-2 focus:ring-neon-cyan focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-cyan-100 mb-1">Nomor WhatsApp / Tujuan PPOB</label>
+                    <input type="text" id="order-customer-wa" required placeholder="08xxxxxxxxxx" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/20 text-white text-sm focus:ring-2 focus:ring-neon-cyan focus:outline-none">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-cyan-100 mb-1">Kategori / Paket</label>
+                        <select id="order-category" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-white/20 text-white text-sm focus:ring-2 focus:ring-neon-cyan focus:outline-none">
+                            <option value="paket 1 (HEMAT - 20 detik)">Paket 1 (HEMAT - 20 detik)</option>
+                            <option value="paket 2 (STANDAR - 30 detik)">Paket 2 (STANDAR - 30 detik)</option>
+                            <option value="paket 3 (PREMIUM - 1 menit)">Paket 3 (PREMIUM - 1 menit)</option>
+                            <option value="Voucher">Voucher</option>
+                            <option value="PPOB">PPOB</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-cyan-100 mb-1">Tier Akun</label>
+                        <select id="order-tier" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-white/20 text-white text-sm focus:ring-2 focus:ring-neon-cyan focus:outline-none">
+                            <option value="Member">Member</option>
+                            <option value="Silver">Silver</option>
+                            <option value="Gold">Gold</option>
+                            <option value="VIP">VIP</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-cyan-100 mb-1">Nama Produk / Video / Paket</label>
+                    <input type="text" id="order-item-name" required placeholder="Contoh: Iklan Produk Kuliner" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/20 text-white text-sm focus:ring-2 focus:ring-neon-cyan focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-cyan-100 mb-1">Harga Promo (Rp)</label>
+                    <input type="number" id="order-price" required value="50000" min="1000" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/20 text-white text-sm focus:ring-2 focus:ring-neon-cyan focus:outline-none">
+                </div>
+
+                <div class="pt-2 flex items-center gap-2">
+                    <button type="button" onclick="closeOrderModal()" class="w-1/3 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-sm font-semibold">Batal</button>
+                    <button type="submit" class="w-2/3 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-extrabold shadow-[0_0_15px_rgba(16,185,129,0.45)] flex items-center justify-center gap-1.5">
+                        <i data-lucide="send" class="w-4 h-4"></i>
+                        <span>Pesan & Kirim ke WA</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         MODAL 3: ADMIN PANEL & CLOUDFLARE WORKER SCRIPT
+    ====================================================================== -->
+    <div id="admin-modal" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4 overflow-y-auto">
+        <div class="bg-white text-slate-800 rounded-2xl max-w-6xl w-full max-h-[92vh] flex flex-col overflow-hidden shadow-2xl border border-neon-cyan/50">
+            
+            <div class="px-5 py-4 bg-slate-950 text-white flex items-center justify-between shrink-0">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-lg bg-neon-blue flex items-center justify-center">
+                        <i data-lucide="settings" class="w-4 h-4"></i>
+                    </div>
+                    <div>
+                        <h2 class="font-display font-bold text-base sm:text-lg leading-tight">Panel Kontrol Administrator</h2>
+                        <p class="text-[11px] text-cyan-200/70">Kelola Logo, Banner, Video FYP, Katalog, Galeri, Harga, Legalitas & Cloudflare Env</p>
+                    </div>
+                </div>
+                <button onclick="closeAdminModal()" class="p-1.5 rounded-lg bg-slate-800 hover:bg-rose-600 text-slate-300 hover:text-white transition-colors">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Login Screen -->
+            <div id="admin-login-screen" class="p-8 sm:p-12 flex flex-col items-center justify-center text-center my-auto">
+                <div class="w-14 h-14 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mb-4">
+                    <i data-lucide="lock" class="w-7 h-7"></i>
+                </div>
+                <h3 class="font-display font-extrabold text-xl text-slate-900">Autentikasi Admin Diperlukan</h3>
+                <p class="text-xs sm:text-sm text-slate-500 max-w-md mt-1">
+                    Masukkan kata sandi admin. Pada produksi GitHub + Cloudflare, password divalidasi langsung terhadap secret <code class="bg-slate-100 px-1.5 py-0.5 rounded text-indigo-600 font-mono">ADMIN_PASSWORD</code> di Cloudflare Worker.
+                </p>
+                <form onsubmit="handleAdminLogin(event)" class="mt-5 w-full max-w-xs space-y-3">
+                    <input type="password" id="admin-password-input" required placeholder="Password (Demo: admin123)" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm text-center focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                    <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-sm">Masuk ke Dashboard Admin</button>
+                </form>
+            </div>
+
+            <!-- Admin Dashboard -->
+            <div id="admin-dashboard-screen" class="hidden flex-col flex-grow overflow-hidden">
+                <div class="bg-slate-100 px-4 py-2.5 border-b border-slate-200 flex items-center gap-2 overflow-x-auto no-scrollbar shrink-0">
+                    <button onclick="switchAdminTab('umum')" data-admintab="umum" class="admin-tab-btn px-3.5 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white whitespace-nowrap">1. Umum, Logo & Banner</button>
+                    <button onclick="switchAdminTab('fyp')" data-admintab="fyp" class="admin-tab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-700 hover:bg-slate-200 whitespace-nowrap">2. Video FYP (3x3) & Katalog</button>
+                    <button onclick="switchAdminTab('galeri')" data-admintab="galeri" class="admin-tab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-700 hover:bg-slate-200 whitespace-nowrap">3. Galeri (HEMAT/STANDAR/PREMIUM)</button>
+                    <button onclick="switchAdminTab('harga')" data-admintab="harga" class="admin-tab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-700 hover:bg-slate-200 whitespace-nowrap">4. Daftar Harga</button>
+                    <button onclick="switchAdminTab('halaman')" data-admintab="halaman" class="admin-tab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-700 hover:bg-slate-200 whitespace-nowrap">5. Tentang Kami, Legalitas & Order</button>
+                    <button onclick="switchAdminTab('cloudflare')" data-admintab="cloudflare" class="admin-tab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-amber-500 text-slate-950 hover:bg-amber-400 whitespace-nowrap flex items-center gap-1">
+                        <i data-lucide="cloud" class="w-3.5 h-3.5"></i>
+                        <span>6. Cloudflare Worker & Env</span>
+                    </button>
+                </div>
+
+                <div class="p-5 sm:p-6 overflow-y-auto flex-grow space-y-6">
+                    <!-- TAB 1 -->
+                    <div id="admintab-umum" class="admin-panel space-y-6">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-3">
+                                <h4 class="font-display font-bold text-sm text-slate-900">Identitas Web & Logo Permanen (Kiri Atas)</h4>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Website</label>
+                                    <input type="text" id="adm-site-name" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-600 mb-1">Tagline Website</label>
+                                    <input type="text" id="adm-site-tagline" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-600 mb-1">URL Gambar Logo</label>
+                                    <input type="url" id="adm-logo-url" placeholder="https://contoh.com/logo.png" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white">
+                                </div>
+                                <div class="grid grid-cols-2 gap-3">
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-600 mb-1">Durasi Banner (Detik)</label>
+                                        <input type="number" id="adm-banner-duration" min="1" max="60" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-600 mb-1">No. WhatsApp Admin</label>
+                                        <input type="text" id="adm-wa-number" placeholder="6281221413158" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white">
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-600 mb-1">Judul Section Populer</label>
+                                    <input type="text" id="adm-fyp-title" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white">
+                                </div>
+                                <button onclick="saveGeneralSettings()" class="px-4 py-2 rounded-lg bg-indigo-600 text-white text-xs font-bold hover:bg-indigo-700">Simpan Pengaturan Umum</button>
+                            </div>
+
+                            <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-3">
+                                <h4 class="font-display font-bold text-sm text-slate-900">Kelola Banner Utama</h4>
+                                <div class="space-y-2">
+                                    <input type="text" id="adm-banner-title" placeholder="Judul Promo Banner" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs bg-white">
+                                    <input type="text" id="adm-banner-sub" placeholder="Subjudul / Deskripsi Singkat" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs bg-white">
+                                    <input type="url" id="adm-banner-img" placeholder="URL Gambar Banner" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs bg-white">
+                                    <button onclick="addBannerItem()" class="px-3.5 py-2 rounded-lg bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700">+ Tambah Slide Banner</button>
+                                </div>
+                                <div id="adm-banner-list" class="space-y-2 max-h-48 overflow-y-auto pt-2"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- TAB 2 -->
+                    <div id="admintab-fyp" class="admin-panel hidden space-y-6">
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                            <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-3">
+                                <h4 class="font-display font-bold text-sm text-slate-900">Tambah Video Terpopuler / FYP (3x3)</h4>
+                                <input type="text" id="adm-fyp-vtitle" placeholder="Judul Video" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs bg-white">
+                                <input type="text" id="adm-fyp-vweb" placeholder="Nama Web" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs bg-white">
+                                <input type="url" id="adm-fyp-vthumb" placeholder="URL Thumbnail Gambar" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs bg-white">
+                                <button onclick="addFypItem()" class="px-4 py-2 rounded-lg bg-indigo-600 text-white text-xs font-bold">+ Tambah ke Slot FYP</button>
+                                <div id="adm-fyp-list" class="space-y-2 max-h-52 overflow-y-auto pt-2"></div>
+                            </div>
+
+                            <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-3">
+                                <h4 class="font-display font-bold text-sm text-slate-900">Tambah Item Katalog</h4>
+                                <input type="text" id="adm-cat-title" placeholder="Nama Paket / Voucher / Pulsa PPOB" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs bg-white">
+                                <div class="grid grid-cols-2 gap-2">
+                                    <select id="adm-cat-type" class="px-3 py-2 rounded-lg border border-slate-300 text-xs bg-white">
+                                        <option value="Paket 1">Paket 1</option>
+                                        <option value="Paket 2">Paket 2</option>
+                                        <option value="Paket 3">Paket 3</option>
+                                        <option value="Voucher">Voucher</option>
+                                        <option value="PPOB">PPOB</option>
+                                    </select>
+                                    <input type="number" id="adm-cat-price" placeholder="Harga (Rp)" class="px-3 py-2 rounded-lg border border-slate-300 text-xs bg-white">
+                                </div>
+                                <input type="url" id="adm-cat-thumb" placeholder="URL Thumbnail Gambar" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs bg-white">
+                                <button onclick="addCatalogItem()" class="px-4 py-2 rounded-lg bg-emerald-600 text-white text-xs font-bold">+ Tambah ke Katalog</button>
+                                <div id="adm-cat-list" class="space-y-2 max-h-52 overflow-y-auto pt-2"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- TAB 3: GALERI -->
+                    <div id="admintab-galeri" class="admin-panel hidden space-y-4">
+                        <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-3">
+                            <h4 class="font-display font-bold text-sm text-slate-900">Tambah Video ke Galeri 4x4 (HEMAT / STANDAR / PREMIUM)</h4>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                                <input type="text" id="adm-gal-title" placeholder="Nama Video" class="px-3 py-2 rounded-lg border border-slate-300 text-xs bg-white">
+                                <input type="url" id="adm-gal-url" placeholder="URL Video MP4 / Embed YouTube" class="px-3 py-2 rounded-lg border border-slate-300 text-xs bg-white">
+                                <select id="adm-gal-cat" class="px-3 py-2 rounded-lg border border-slate-300 text-xs bg-white font-semibold">
+                                    <option value="HEMAT">HEMAT (20 detik)</option>
+                                    <option value="STANDAR">STANDAR (30 detik)</option>
+                                    <option value="PREMIUM">PREMIUM (1 menit)</option>
+                                </select>
+                                <input type="number" id="adm-gal-strike" placeholder="Harga Coret (Rp)" class="px-3 py-2 rounded-lg border border-slate-300 text-xs bg-white">
+                                <input type="number" id="adm-gal-promo" placeholder="Harga Promo (Rp)" class="px-3 py-2 rounded-lg border border-slate-300 text-xs bg-white">
+                                <input type="text" id="adm-gal-order" placeholder="Cara Pemesanan Singkat" class="px-3 py-2 rounded-lg border border-slate-300 text-xs bg-white">
+                            </div>
+                            <button onclick="addGalleryItem()" class="px-4 py-2 rounded-lg bg-indigo-600 text-white text-xs font-bold">+ Tambah Video ke Galeri 4x4</button>
+                        </div>
+                        <div id="adm-gal-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-64 overflow-y-auto"></div>
+                    </div>
+
+                    <!-- TAB 4 -->
+                    <div id="admintab-harga" class="admin-panel hidden space-y-4">
+                        <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-3">
+                            <h4 class="font-display font-bold text-sm text-slate-900">Input Baris Daftar Harga Baru</h4>
+                            <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2">
+                                <input type="text" id="adm-pr-code" placeholder="Code (VID01)" class="px-2.5 py-2 rounded-lg border border-slate-300 text-xs bg-white">
+                                <input type="text" id="adm-pr-item" placeholder="Nama Item" class="px-2.5 py-2 rounded-lg border border-slate-300 text-xs bg-white">
+                                <input type="text" id="adm-pr-member" placeholder="Member" class="px-2.5 py-2 rounded-lg border border-slate-300 text-xs bg-white">
+                                <input type="text" id="adm-pr-silver" placeholder="Silver" class="px-2.5 py-2 rounded-lg border border-slate-300 text-xs bg-white">
+                                <input type="text" id="adm-pr-gold" placeholder="Gold" class="px-2.5 py-2 rounded-lg border border-slate-300 text-xs bg-white">
+                                <input type="text" id="adm-pr-vip" placeholder="VIP" class="px-2.5 py-2 rounded-lg border border-slate-300 text-xs bg-white">
+                                <select id="adm-pr-status" class="px-2.5 py-2 rounded-lg border border-slate-300 text-xs bg-white">
+                                    <option value="Tersedia">Tersedia</option>
+                                    <option value="Promo">Promo</option>
+                                    <option value="Gangguan">Gangguan</option>
+                                </select>
+                            </div>
+                            <button onclick="addPriceRow()" class="px-4 py-2 rounded-lg bg-emerald-600 text-white text-xs font-bold">+ Tambah ke Tabel Daftar Harga</button>
+                        </div>
+                        <div id="adm-price-list" class="space-y-2 max-h-60 overflow-y-auto"></div>
+                    </div>
+
+                    <!-- TAB 5 -->
+                    <div id="admintab-halaman" class="admin-panel hidden space-y-6">
+                        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                            <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-2">
+                                <label class="block text-xs font-bold text-slate-800">Isi Halaman "Tentang Kami"</label>
+                                <textarea id="adm-text-tentang" rows="5" class="w-full p-2.5 rounded-lg border border-slate-300 text-xs bg-white"></textarea>
+                            </div>
+                            <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-2">
+                                <label class="block text-xs font-bold text-slate-800">Aturan "Kebijakan Pribadi"</label>
+                                <textarea id="adm-text-privasi" rows="5" class="w-full p-2.5 rounded-lg border border-slate-300 text-xs bg-white"></textarea>
+                            </div>
+                            <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-2">
+                                <label class="block text-xs font-bold text-slate-800">Aturan "Syarat & Ketentuan"</label>
+                                <textarea id="adm-text-syarat" rows="5" class="w-full p-2.5 rounded-lg border border-slate-300 text-xs bg-white"></textarea>
+                            </div>
+                        </div>
+                        <button onclick="savePagesContent()" class="px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">Simpan Semua Konten Halaman & Legalitas</button>
+
+                        <div class="pt-4 border-t border-slate-200">
+                            <h4 class="font-display font-bold text-sm text-slate-900 mb-3">Kelola Status Log Transaksi Konsumen</h4>
+                            <div id="adm-trx-list" class="space-y-2 max-h-52 overflow-y-auto"></div>
+                        </div>
+                    </div>
+
+                    <!-- TAB 6: CLOUDFLARE -->
+                    <div id="admintab-cloudflare" class="admin-panel hidden space-y-4">
+                        <div class="p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs space-y-1.5">
+                            <p class="font-bold text-sm">Arsitektur Keamanan GitHub + Cloudflare Workers Secrets</p>
+                            <p>Simpan password admin di <strong>Settings &rarr; Variables and Secrets</strong> pada Cloudflare Worker, bukan di dalam kode HTML publik di GitHub.</p>
+                        </div>
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                            <div class="space-y-2">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs font-bold text-slate-800">1. <code class="text-indigo-600">worker.js</code></span>
+                                    <button onclick="copyCodeBlock('cf-worker-code')" class="px-2.5 py-1 rounded bg-slate-800 text-white text-[11px] font-semibold">Salin</button>
+                                </div>
+                                <pre id="cf-worker-code" class="p-3.5 rounded-xl bg-slate-950 text-emerald-400 text-[11px] font-mono overflow-x-auto leading-relaxed">export default {
+  async fetch(request, env) {
+    const corsHeaders = {
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+      "Access-Control-Allow-Headers": "Content-Type, Authorization",
+    };
+
+    if (request.method === "OPTIONS") {
+      return new Response(null, { headers: corsHeaders });
+    }
+
+    const url = new URL(request.url);
+    if (url.pathname === "/api/admin-login" && request.method === "POST") {
+      const { password } = await request.json();
+      if (password && password === env.ADMIN_PASSWORD) {
+        return new Response(JSON.stringify({
+          success: true,
+          token: env.SESSION_SECRET_TOKEN,
+          message: "Autentikasi berhasil"
+        }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
+      }
+      return new Response(JSON.stringify({
+        success: false,
+        message: "Password Admin salah!"
+      }), { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    }
+    return new Response("VidioHub Cloudflare Worker Active", { headers: corsHeaders });
+  }
+};</pre>
+                            </div>
+                            <div class="space-y-2">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs font-bold text-slate-800">2. <code class="text-indigo-600">wrangler.toml</code></span>
+                                    <button onclick="copyCodeBlock('cf-wrangler-code')" class="px-2.5 py-1 rounded bg-slate-800 text-white text-[11px] font-semibold">Salin</button>
+                                </div>
+                                <pre id="cf-wrangler-code" class="p-3.5 rounded-xl bg-slate-950 text-sky-300 text-[11px] font-mono overflow-x-auto leading-relaxed">name = "vidiohub-api-worker"
+main = "worker.js"
+compatibility_date = "2026-01-01"
+
+# Simpan secret via terminal CLI:
+# npx wrangler secret put ADMIN_PASSWORD
+# npx wrangler secret put SESSION_SECRET_TOKEN</pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         JAVASCRIPT LOGIC
+    ====================================================================== -->
+    <script>
+        // --- 0. ANIMASI BINTANG BERGERAK MAJU KE ARAH LUAR (SMOOTH STARFIELD) ---
+        function initStarfield() {
+            const canvas = document.getElementById('starfield-canvas');
+            const ctx = canvas.getContext('2d');
+            let width = canvas.width = window.innerWidth;
+            let height = canvas.height = window.innerHeight;
+            let centerX = width / 2;
+            let centerY = height / 2;
+            const numStars = 140;
+            const stars = [];
+
+            const colors = ['#00f0ff', '#ffffff', '#ff5e8a', '#ffcc00'];
+            for (let i = 0; i < numStars; i++) {
+                stars.push({
+                    x: (Math.random() - 0.5) * width * 1.5,
+                    y: (Math.random() - 0.5) * height * 1.5,
+                    z: Math.random() * width,
+                    color: colors[Math.floor(Math.random() * colors.length)]
+                });
+            }
+
+            window.addEventListener('resize', () => {
+                width = canvas.width = window.innerWidth;
+                height = canvas.height = window.innerHeight;
+                centerX = width / 2;
+                centerY = height / 2;
+            });
+
+            function animate() {
+                ctx.clearRect(0, 0, width, height);
+                for (let i = 0; i < numStars; i++) {
+                    const s = stars[i];
+                    s.z -= 1.25; // Kecepatan maju ke arah luar (smooth)
+                    if (s.z <= 1) {
+                        s.x = (Math.random() - 0.5) * width * 1.5;
+                        s.y = (Math.random() - 0.5) * height * 1.5;
+                        s.z = width;
+                    }
+                    const k = 280 / s.z;
+                    const px = s.x * k + centerX;
+                    const py = s.y * k + centerY;
+                    if (px >= 0 && px <= width && py >= 0 && py <= height) {
+                        const size = Math.max(0.4, (1 - s.z / width) * 2.6);
+                        const opacity = Math.min(1, (1 - s.z / width) * 1.2);
+                        ctx.beginPath();
+                        ctx.arc(px, py, size, 0, Math.PI * 2);
+                        ctx.fillStyle = s.color;
+                        ctx.globalAlpha = opacity * 0.75;
+                        ctx.fill();
+                    }
+                }
+                ctx.globalAlpha = 1;
+                requestAnimationFrame(animate);
+            }
+            animate();
+        }
+
+        // --- 1. DEFAULT STATE ---
+        const DEFAULT_DATA = {
+            settings: {
+                siteName: "VidioHub Digital",
+                siteTagline: "Portal Konten Video AI, Voucher & PPOB",
+                logoUrl: "",
+                bannerDuration: 5,
+                waNumber: "6281221413158",
+                fypTitle: "Video Terpopuler & FYP"
+            },
+            banners: [
+                {
+                    id: "b1",
+                    title: "Koleksi Video AI Keren, Mudah & Profesional",
+                    subtitle: "Tersedia pilihan HEMAT (20 detik), STANDAR (30 detik), dan PREMIUM (1 menit). Pesan langsung via WhatsApp!",
+                    image: "https://images.unsplash.com/photo-1536240478700-b869070f9279?auto=format&fit=crop&w=1400&q=80",
+                    badge: "VIDEO AI STUDIO"
+                },
+                {
+                    id: "b2",
+                    title: "Layanan PPOB Pulsa, Paket Data & Voucher Game",
+                    subtitle: "Top up kuota internet semua operator dan voucher streaming resmi dalam hitungan detik.",
+                    image: "https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&w=1400&q=80",
+                    badge: "PPOB & VOUCHER"
+                },
+                {
+                    id: "b3",
+                    title: "Gabung Member VIP & Nikmati Harga Termurah",
+                    subtitle: "Dapatkan potongan tarif khusus untuk setiap transaksi Paket 1, Paket 2, hingga Paket 3.",
+                    image: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=1400&q=80",
+                    badge: "MEMBER VIP"
+                }
+            ],
+            fypVideos: [
+                { id: "f1", title: "Sinematik Alam Nusantara 4K HDR", webName: "VidioHub Studio", thumb: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=500&q=80" },
+                { id: "f2", title: "Tutorial Editing Video Profesional", webName: "Kreator Academy", thumb: "https://images.unsplash.com/photo-1574717024653-61fd2cf4d44d?auto=format&fit=crop&w=500&q=80" },
+                { id: "f3", title: "Dokumenter Teknologi Masa Depan", webName: "TechVision ID", thumb: "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=500&q=80" },
+                { id: "f4", title: "Kompilasi Momen Olahraga Terbaik", webName: "SportHighlight", thumb: "https://images.unsplash.com/photo-1461896836934-ffe607ba8211?auto=format&fit=crop&w=500&q=80" },
+                { id: "f5", title: "Eksplorasi Kuliner Malam Asia", webName: "FoodieChannel", thumb: "https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=500&q=80" },
+                { id: "f6", title: "Konser Musik Akustik Live Session", webName: "NadaLive TV", thumb: "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=500&q=80" },
+                { id: "f7", title: "Review Gadget & Setup Minimalis", webName: "GadgetPro Web", thumb: "https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=500&q=80" },
+                { id: "f8", title: "Petualangan Pendakian Puncak Tertinggi", webName: "JejakPetualang", thumb: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=500&q=80" },
+                { id: "f9", title: "Serial Animasi Pendek Pemenang Award", webName: "AniMax Portal", thumb: "https://images.unsplash.com/photo-1618005198919-d3d4b5a92ead?auto=format&fit=crop&w=500&q=80" }
+            ],
+            catalogItems: [
+                { id: "c1", title: "Paket Video Hemat Basic (20 detik)", category: "Paket 1", price: 50000, thumb: "https://images.unsplash.com/photo-1611162617474-5b21e879e113?auto=format&fit=crop&w=500&q=80" },
+                { id: "c2", title: "Paket Video Motion Control (20 detik)", category: "Paket 1", price: 50000, thumb: "https://images.unsplash.com/photo-1536240478700-b869070f9279?auto=format&fit=crop&w=500&q=80" },
+                { id: "c3", title: "Paket Video Standar AI (30 detik)", category: "Paket 2", price: 85000, thumb: "https://images.unsplash.com/photo-1574717024653-61fd2cf4d44d?auto=format&fit=crop&w=500&q=80" },
+                { id: "c4", title: "Iklan Produk Kuliner (30 detik)", category: "Paket 2", price: 45000, thumb: "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=500&q=80" },
+                { id: "c5", title: "Paket Premium Full AI (1 Menit)", category: "Paket 3", price: 150000, thumb: "https://images.unsplash.com/photo-1626814026160-2237a95fc5a0?auto=format&fit=crop&w=500&q=80" },
+                { id: "c6", title: "Paket Pasangan Eksklusif 30s", category: "Paket 3", price: 120000, thumb: "https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&w=500&q=80" },
+                { id: "c7", title: "Voucher Streaming Premium 30 Hari", category: "Voucher", price: 30000, thumb: "https://images.unsplash.com/photo-1522869635100-9f4c5e86aa37?auto=format&fit=crop&w=500&q=80" },
+                { id: "c8", title: "Voucher Game & Hiburan Digital", category: "Voucher", price: 50000, thumb: "https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=500&q=80" },
+                { id: "c9", title: "PPOB Paket Data Internet 15GB", category: "PPOB", price: 42000, thumb: "https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?auto=format&fit=crop&w=500&q=80" },
+                { id: "c10", title: "PPOB Pulsa All Operator 50.000", category: "PPOB", price: 51000, thumb: "https://images.unsplash.com/photo-1556656793-08538906a9f8?auto=format&fit=crop&w=500&q=80" },
+                { id: "c11", title: "PPOB Kuota Malam & Streaming 30GB", category: "PPOB", price: 55000, thumb: "https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?auto=format&fit=crop&w=500&q=80" },
+                { id: "c12", title: "Voucher VIP Member Pass 1 Tahun", category: "Voucher", price: 150000, thumb: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=500&q=80" }
+            ],
+            // 16 Video untuk Halaman Galeri (4x4): HEMAT (20s), STANDAR (30s), PREMIUM (1m)
+            galleryVideos: Array.from({ length: 16 }, (_, idx) => {
+                const sampleVideos = [
+                    "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",
+                    "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4",
+                    "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4",
+                    "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoy.mp4"
+                ];
+                const cats = [
+                    { name: "HEMAT", dur: "20 detik", clip: 20, pkg: "paket 1 (HEMAT - 20 detik)", promo: 50000, strike: 65000 },
+                    { name: "STANDAR", dur: "30 detik", clip: 30, pkg: "paket 2 (STANDAR - 30 detik)", promo: 85000, strike: 100000 },
+                    { name: "PREMIUM", dur: "1 menit", clip: 60, pkg: "paket 3 (PREMIUM - 1 menit)", promo: 150000, strike: 170000 }
+                ];
+                const picked = cats[idx % 3];
+                return {
+                    id: `g${idx + 1}`,
+                    title: `Sample Video AI #${idx + 1}`,
+                    categoryDur: picked.name,
+                    durationLabel: picked.dur,
+                    clipSeconds: picked.clip,
+                    orderCategory: picked.pkg,
+                    videoUrl: sampleVideos[idx % sampleVideos.length],
+                    strikePrice: picked.strike,
+                    promoPrice: picked.promo,
+                    howToOrder: "Klik tombol 'Pesan Video Ini via WA', lengkapi Nama dan Nomor WhatsApp Anda. Pesan format pemesanan akan otomatis terkirim ke Admin (0812-2141-3158)."
+                };
+            }),
+            priceList: [
+                { code: "PKT-01", item: "HEMAT (20 detik - Motion Control / Full AI)", member: "Rp 50.000", silver: "Rp 45.000", gold: "Rp 42.000", vip: "Rp 38.000", status: "Tersedia" },
+                { code: "PKT-02", item: "STANDAR (30 detik - Paling Laris)", member: "Rp 85.000", silver: "Rp 80.000", gold: "Rp 75.000", vip: "Rp 70.000", status: "Promo" },
+                { code: "PKT-03", item: "PREMIUM (1 menit - Full AI)", member: "Rp 150.000", silver: "Rp 140.000", gold: "Rp 130.000", vip: "Rp 120.000", status: "Tersedia" },
+                { code: "VCR-01", item: "Voucher Streaming 30 Hari", member: "Rp 30.000", silver: "Rp 28.000", gold: "Rp 26.500", vip: "Rp 24.000", status: "Tersedia" },
+                { code: "PPOB-15", item: "PPOB Paket Data 15GB All Net", member: "Rp 42.000", silver: "Rp 41.000", gold: "Rp 40.000", vip: "Rp 38.500", status: "Tersedia" }
+            ],
+            transactions: [
+                { id: "TRX-8821", date: "17 Des 2026, 10:15", name: "Rizky Pratama", wa: "0812****8910", item: "Iklan Produk Kuliner", category: "paket 2 (STANDAR - 30 detik)", price: 45000, status: "Selesai" },
+                { id: "TRX-8822", date: "17 Des 2026, 11:02", name: "Siti Nurhaliza", wa: "0857****3321", item: "PPOB Paket Data Internet 15GB", category: "PPOB", price: 42000, status: "Selesai" },
+                { id: "TRX-8823", date: "17 Des 2026, 12:45", name: "Budi Santoso", wa: "0813****7741", item: "Sample Video AI #3", category: "paket 3 (PREMIUM - 1 menit)", price: 150000, status: "Diproses" }
+            ],
+            pages: {
+                tentangKami: "",
+                kebijakanPribadi: "",
+                syaratKetentuan: ""
+            },
+            testimonials: [
+                { name: "Rizky Pratama", role: "Member VIP", text: "Hasil video AI-nya cepat, jernih, dan proses pesan lewat WA sangat mudah!" },
+                { name: "Siti Nurhaliza", role: "Pelanggan PPOB", text: "Beli paket data PPOB dan voucher di sini harganya jauh lebih hemat. Sangat direkomendasikan!" },
+                { name: "Andi Wijaya", role: "Member Gold", text: "Fitur galeri dengan pilihan durasi HEMAT, STANDAR, dan PREMIUM sangat membantu sebelum order." }
+            ]
+        };
+
+        let appState = JSON.parse(localStorage.getItem('vidiohub_neon_state_v2')) || DEFAULT_DATA;
+        let currentBannerIdx = 0;
+        let bannerInterval = null;
+        let currentCategory = 'Semua';
+        let currentGalDuration = 'Semua';
+        let isAdminLoggedIn = false;
+
+        function saveState() {
+            localStorage.setItem('vidiohub_neon_state_v2', JSON.stringify(appState));
+        }
+
+        function startLiveClock() {
+            const clockEl = document.getElementById('live-clock');
+            function update() {
+                const now = new Date();
+                const options = {
+                    weekday: 'short', day: '2-digit', month: 'short', year: 'numeric',
+                    hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
+                };
+                clockEl.textContent = now.toLocaleDateString('id-ID', options).replace(/\./g, ':') + ' WIB';
+            }
+            update();
+            setInterval(update, 1000);
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const bg = type === 'success' ? 'bg-slate-950 border-neon-cyan' : 'bg-rose-950 border-neon-red';
+            toast.className = `${bg} text-white px-4 py-3 rounded-xl shadow-[0_0_20px_rgba(0,240,255,0.25)] border-l-4 text-xs sm:text-sm font-medium flex items-center justify-between gap-3 pointer-events-auto transition-all duration-300`;
+            toast.innerHTML = `<span>${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        function navigateTo(viewName) {
+            document.querySelectorAll('.spa-view').forEach(el => el.classList.add('hidden'));
+            const target = document.getElementById(`view-${viewName}`);
+            if (target) target.classList.remove('hidden');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                if (btn.dataset.nav === viewName) {
+                    btn.className = "nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all whitespace-nowrap flex items-center gap-1.5 bg-gradient-to-r from-neon-cyan to-blue-600 text-slate-950 shadow-[0_0_14px_rgba(0,240,255,0.4)]";
+                } else {
+                    btn.className = "nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all whitespace-nowrap flex items-center gap-1.5 text-slate-200 hover:bg-white/10 border border-transparent hover:border-neon-cyan/40";
+                }
+            });
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            lucide.createIcons();
+        }
+
+        function applyHeaderSettings() {
+            const { siteName, siteTagline, logoUrl, fypTitle } = appState.settings;
+            document.getElementById('header-site-name').textContent = siteName;
+            document.getElementById('header-site-tagline').textContent = siteTagline;
+            document.getElementById('footer-site-name').textContent = siteName;
+            document.getElementById('footer-copy-name').textContent = siteName;
+            document.getElementById('fyp-section-title').textContent = fypTitle || "Video Terpopuler & FYP";
+
+            const imgEl = document.getElementById('header-logo-img');
+            const fbEl = document.getElementById('header-logo-fallback');
+            if (logoUrl && logoUrl.trim() !== '') {
+                imgEl.src = logoUrl;
+                imgEl.classList.remove('hidden');
+                fbEl.classList.add('hidden');
+            } else {
+                imgEl.classList.add('hidden');
+                fbEl.classList.remove('hidden');
+                fbEl.textContent = siteName.substring(0, 2).toUpperCase();
+            }
+        }
+
+        function renderBannerSlider() {
+            const track = document.getElementById('banner-slider-track');
+            const dots = document.getElementById('banner-dots');
+            const banners = appState.banners;
+            if (!banners.length) return;
+            if (currentBannerIdx >= banners.length) currentBannerIdx = 0;
+
+            track.innerHTML = banners.map(b => `
+                <div class="w-full shrink-0 relative h-56 sm:h-72 md:h-96">
+                    <img src="${b.image}" alt="${b.title}" onerror="this.src='https://placehold.co/1200x450/09102e/00f0ff?text=Banner+Promo'" class="w-full h-full object-cover opacity-55">
+                    <div class="absolute inset-0 bg-gradient-to-r from-[#050714]/95 via-[#09102e]/65 to-transparent flex flex-col justify-center px-6 sm:px-12 md:px-16">
+                        <span class="inline-block w-fit px-3 py-1 rounded-full bg-neon-red text-white text-[10px] sm:text-xs font-bold tracking-wider uppercase mb-2.5 shadow-[0_0_12px_rgba(255,30,86,0.5)]">${b.badge || 'INFO TERBARU'}</span>
+                        <h2 class="font-display font-extrabold text-xl sm:text-3xl md:text-4xl text-white max-w-2xl leading-tight drop-shadow-[0_0_10px_rgba(0,240,255,0.4)]">${b.title}</h2>
+                        <p class="text-xs sm:text-sm md:text-base text-cyan-100/90 max-w-xl mt-2 line-clamp-2">${b.subtitle}</p>
+                    </div>
+                </div>
+            `).join('');
+
+            dots.innerHTML = banners.map((_, i) => `
+                <button onclick="goToBanner(${i})" aria-label="Slide ${i + 1}" class="h-2 rounded-full transition-all ${i === currentBannerIdx ? 'w-7 bg-neon-cyan shadow-[0_0_10px_#00f0ff]' : 'w-2 bg-white/40 hover:bg-white/80'}"></button>
+            `).join('');
+
+            updateBannerPosition();
+            resetBannerAutoplay();
+        }
+
+        function updateBannerPosition() {
+            const track = document.getElementById('banner-slider-track');
+            track.style.transform = `translateX(-${currentBannerIdx * 100}%)`;
+            const dotButtons = document.getElementById('banner-dots').children;
+            Array.from(dotButtons).forEach((btn, idx) => {
+                btn.className = `h-2 rounded-full transition-all ${idx === currentBannerIdx ? 'w-7 bg-neon-cyan shadow-[0_0_10px_#00f0ff]' : 'w-2 bg-white/40 hover:bg-white/80'}`;
+            });
+        }
+
+        function nextBanner() {
+            currentBannerIdx = (currentBannerIdx + 1) % appState.banners.length;
+            updateBannerPosition();
+            resetBannerAutoplay();
+        }
+
+        function prevBanner() {
+            currentBannerIdx = (currentBannerIdx - 1 + appState.banners.length) % appState.banners.length;
+            updateBannerPosition();
+            resetBannerAutoplay();
+        }
+
+        function goToBanner(index) {
+            currentBannerIdx = index;
+            updateBannerPosition();
+            resetBannerAutoplay();
+        }
+
+        function resetBannerAutoplay() {
+            if (bannerInterval) clearInterval(bannerInterval);
+            const sec = parseInt(appState.settings.bannerDuration) || 5;
+            bannerInterval = setInterval(() => {
+                currentBannerIdx = (currentBannerIdx + 1) % appState.banners.length;
+                updateBannerPosition();
+            }, sec * 1000);
+        }
+
+        function renderFypGrid() {
+            const grid = document.getElementById('fyp-grid');
+            const items = appState.fypVideos.slice(0, 9);
+            grid.innerHTML = items.map(item => `
+                <div onclick="openQuickOrderModal('${item.title.replace(/'/g, "\\'")}', 'paket 1 (HEMAT - 20 detik)', 50000)" class="group cursor-pointer neon-card-cyan rounded-2xl p-3 flex items-center gap-3.5">
+                    <div class="w-28 sm:w-32 h-20 rounded-xl overflow-hidden bg-slate-900 border border-neon-cyan/40 shrink-0 relative">
+                        <img src="${item.thumb}" alt="${item.title}" onerror="this.src='https://placehold.co/320x200/09102e/00f0ff?text=Video'" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                        <div class="absolute inset-0 bg-black/30 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                            <div class="w-8 h-8 rounded-full bg-neon-cyan text-slate-950 flex items-center justify-center shadow-[0_0_12px_#00f0ff]">
+                                <i data-lucide="play" class="w-4 h-4 fill-current"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex flex-col justify-center min-w-0">
+                        <h3 class="font-display font-bold text-sm sm:text-[15px] text-white group-hover:text-neon-cyan transition-colors line-clamp-2 leading-snug">
+                            ${item.title}
+                        </h3>
+                        <span class="mt-1.5 inline-flex items-center gap-1 text-xs font-medium text-cyan-200/80 truncate">
+                            <i data-lucide="globe" class="w-3 h-3 text-neon-cyan shrink-0"></i>
+                            <span class="truncate">${item.webName}</span>
+                        </span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function filterCategory(cat) {
+            currentCategory = cat;
+            document.querySelectorAll('.cat-btn').forEach(btn => {
+                if (btn.dataset.cat === cat) {
+                    btn.className = "cat-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-neon-cyan text-slate-950 shadow-[0_0_12px_rgba(0,240,255,0.45)] whitespace-nowrap transition-all";
+                } else {
+                    btn.className = "cat-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900/70 text-cyan-100 border border-neon-cyan/30 hover:border-neon-cyan whitespace-nowrap transition-all";
+                }
+            });
+            renderCatalogGrid();
+        }
+
+        function renderCatalogGrid() {
+            const grid = document.getElementById('catalog-grid');
+            const filtered = currentCategory === 'Semua'
+                ? appState.catalogItems.slice(0, 12)
+                : appState.catalogItems.filter(i => i.category === currentCategory).slice(0, 12);
+
+            if (!filtered.length) {
+                grid.innerHTML = `<div class="col-span-full text-center py-12 glass-panel rounded-2xl text-cyan-200 text-sm">Belum ada item pada kategori <strong>${currentCategory}</strong>. Silakan tambahkan melalui Admin Panel.</div>`;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(item => `
+                <div class="neon-card-cyan rounded-2xl overflow-hidden flex flex-col justify-between group">
+                    <div>
+                        <div class="aspect-video bg-slate-950 relative overflow-hidden border-b border-neon-cyan/30">
+                            <img src="${item.thumb}" alt="${item.title}" onerror="this.src='https://placehold.co/400x225/09102e/00f0ff?text=Katalog'" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                            <span class="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-lg bg-slate-950/85 border border-neon-cyan/60 text-neon-cyan text-[11px] font-bold">${item.category}</span>
+                        </div>
+                        <div class="p-4">
+                            <h3 class="font-display font-bold text-sm sm:text-base text-white line-clamp-2">${item.title}</h3>
+                            <p class="mt-2 font-display font-extrabold text-neon-gold text-base sm:text-lg">Rp ${Number(item.price).toLocaleString('id-ID')}</p>
+                        </div>
+                    </div>
+                    <div class="px-4 pb-4">
+                        <button onclick="openQuickOrderModal('${item.title.replace(/'/g, "\\'")}', '${item.category}', ${item.price})" class="w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-neon-blue to-indigo-600 hover:from-neon-cyan hover:to-blue-500 hover:text-slate-950 text-white text-xs font-extrabold transition-all flex items-center justify-center gap-1.5">
+                            <i data-lucide="shopping-cart" class="w-3.5 h-3.5"></i>
+                            <span>Pesan Sekarang</span>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        // --- GALERI 4x4 (HEMAT 20s, STANDAR 30s, PREMIUM 1m) ---
+        function filterGalleryDuration(dur) {
+            currentGalDuration = dur;
+            document.querySelectorAll('.gal-filter-btn').forEach(btn => {
+                if (btn.dataset.galdur === dur) {
+                    btn.className = "gal-filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-neon-cyan text-slate-950 shadow-[0_0_15px_rgba(0,240,255,0.45)] transition-all";
+                } else {
+                    btn.className = "gal-filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-900/80 text-slate-200 border border-white/25 hover:border-neon-cyan transition-all";
+                }
+            });
+            renderGalleryGrid();
+        }
+
+        function renderGalleryGrid() {
+            const grid = document.getElementById('gallery-grid');
+            const filtered = currentGalDuration === 'Semua'
+                ? appState.galleryVideos.slice(0, 16)
+                : appState.galleryVideos.filter(v => (v.categoryDur || 'HEMAT') === currentGalDuration).slice(0, 16);
+
+            if (!filtered.length) {
+                grid.innerHTML = `<div class="col-span-full text-center py-12 glass-panel rounded-2xl text-cyan-200 text-sm">Belum ada video untuk kategori <strong>${currentGalDuration}</strong>.</div>`;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(v => {
+                const cat = v.categoryDur || 'HEMAT';
+                const cardClass = cat === 'STANDAR' ? 'neon-card-gold' : (cat === 'PREMIUM' ? 'neon-card-cyan' : 'neon-card-red');
+                const badgeColor = cat === 'STANDAR' ? 'bg-neon-gold text-slate-950' : (cat === 'PREMIUM' ? 'bg-neon-cyan text-slate-950' : 'bg-neon-red text-white');
+                const clipLimit = v.clipSeconds || 20;
+
+                return `
+                    <div onclick="openVideoPresentation('${v.id}')" class="cursor-pointer ${cardClass} rounded-2xl overflow-hidden flex flex-col group">
+                        <div class="aspect-video bg-black relative overflow-hidden">
+                            <video src="${v.videoUrl}" muted loop playsinline onmouseover="this.play()" onmouseout="this.pause(); this.currentTime=0;" ontimeupdate="if(this.currentTime >= ${clipLimit}) this.currentTime = 0;" class="w-full h-full object-cover opacity-90 group-hover:opacity-100 transition-opacity"></video>
+                            <div class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-md ${badgeColor} text-[10px] font-extrabold flex items-center gap-1 shadow">
+                                <span>${cat} • ${v.durationLabel || '20 detik'}</span>
+                            </div>
+                            <div class="absolute bottom-2.5 right-2.5 px-2 py-0.5 rounded bg-black/75 border border-white/20 text-white text-[10px] font-semibold">
+                                Klik Presentasi
+                            </div>
+                        </div>
+                        <div class="p-3.5 text-white flex-grow flex flex-col justify-between">
+                            <h3 class="font-display font-bold text-sm line-clamp-1 group-hover:text-neon-cyan transition-colors">${v.title}</h3>
+                            <div class="mt-2 flex items-baseline justify-between">
+                                <span class="text-xs text-slate-400 line-through">Rp ${Number(v.strikePrice).toLocaleString('id-ID')}</span>
+                                <span class="font-display font-extrabold text-sm text-neon-gold">Rp ${Number(v.promoPrice).toLocaleString('id-ID')}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function openVideoPresentation(videoId) {
+            const video = appState.galleryVideos.find(v => v.id === videoId);
+            if (!video) return;
+
+            const catLabel = `${video.categoryDur || 'HEMAT'} • ${video.durationLabel || '20 detik'}`;
+            document.getElementById('pres-title').textContent = video.title;
+            document.getElementById('pres-duration-badge').textContent = catLabel;
+            document.getElementById('pres-duration-text').innerHTML = `<i data-lucide="clock" class="w-4 h-4 text-neon-cyan"></i> <span>Kategori & Durasi: <strong>${catLabel}</strong></span>`;
+            document.getElementById('pres-promo-price').textContent = `Rp ${Number(video.promoPrice).toLocaleString('id-ID')}`;
+            document.getElementById('pres-strike-price').textContent = `Rp ${Number(video.strikePrice).toLocaleString('id-ID')}`;
+            document.getElementById('pres-how-to-order').textContent = video.howToOrder;
+
+            const container = document.getElementById('pres-video-container');
+            if (video.videoUrl.includes('youtube.com') || video.videoUrl.includes('youtu.be')) {
+                container.innerHTML = `<iframe src="${video.videoUrl}" class="w-full h-full" frameborder="0" allowfullscreen></iframe>`;
+            } else {
+                container.innerHTML = `<video src="${video.videoUrl}" controls autoplay playsinline class="w-full h-full object-contain bg-black"></video>`;
+            }
+
+            const orderBtn = document.getElementById('pres-order-btn');
+            const pkgCat = video.orderCategory || `paket 1 (${video.categoryDur || 'HEMAT'} - ${video.durationLabel || '20 detik'})`;
+            orderBtn.onclick = () => {
+                closeVideoPresentation();
+                openQuickOrderModal(video.title, pkgCat, video.promoPrice);
+            };
+
+            document.getElementById('video-presentation-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeVideoPresentation() {
+            document.getElementById('video-presentation-modal').classList.add('hidden');
+            document.getElementById('pres-video-container').innerHTML = '';
+        }
+
+        // --- TRANSAKSI, LEADERBOARD, DAFTAR HARGA, LEGALITAS ---
+        function renderTransactions() {
+            const tbody = document.getElementById('transactions-table-body');
+            const query = (document.getElementById('search-trx-input')?.value || '').toLowerCase();
+            const filtered = appState.transactions.filter(t =>
+                t.id.toLowerCase().includes(query) ||
+                t.name.toLowerCase().includes(query) ||
+                t.item.toLowerCase().includes(query) ||
+                t.wa.toLowerCase().includes(query)
+            );
+
+            if (!filtered.length) {
+                tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-400">Belum ada data transaksi yang cocok.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(t => {
+                const badgeClass = t.status === 'Selesai'
+                    ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/40'
+                    : (t.status === 'Diproses' ? 'bg-amber-500/20 text-amber-300 border border-amber-400/40' : 'bg-white/10 text-slate-300');
+                return `
+                    <tr class="hover:bg-white/5">
+                        <td class="py-3.5 px-4">
+                            <span class="font-mono font-bold text-xs text-neon-cyan block">${t.id}</span>
+                            <span class="text-[11px] text-slate-400">${t.date}</span>
+                        </td>
+                        <td class="py-3.5 px-4">
+                            <span class="font-semibold text-white block">${t.name}</span>
+                            <span class="text-xs text-slate-400">${t.wa}</span>
+                        </td>
+                        <td class="py-3.5 px-4 font-medium text-slate-100">${t.item}</td>
+                        <td class="py-3.5 px-4"><span class="px-2 py-1 rounded-md bg-white/10 text-xs font-semibold text-cyan-200">${t.category}</span></td>
+                        <td class="py-3.5 px-4 font-bold text-neon-gold">Rp ${Number(t.price).toLocaleString('id-ID')}</td>
+                        <td class="py-3.5 px-4"><span class="px-2.5 py-1 rounded-full text-xs font-bold ${badgeClass}">${t.status}</span></td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function renderLeaderboard() {
+            const prodCount = {};
+            const catCount = {};
+            appState.transactions.forEach(t => {
+                prodCount[t.item] = (prodCount[t.item] || 0) + 1;
+                catCount[t.category] = (catCount[t.category] || 0) + 1;
+            });
+
+            const sortedProducts = Object.entries(prodCount).sort((a, b) => b[1] - a[1]);
+            const sortedCategories = Object.entries(catCount).sort((a, b) => b[1] - a[1]);
+
+            document.getElementById('leaderboard-products').innerHTML = sortedProducts.map(([name, count], idx) => `
+                <div class="flex items-center justify-between p-3.5 rounded-xl bg-slate-900/90 border border-white/15">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <span class="w-7 h-7 rounded-lg ${idx === 0 ? 'bg-neon-gold text-slate-950' : 'bg-white/10 text-white'} font-display font-extrabold text-xs flex items-center justify-center shrink-0">#${idx + 1}</span>
+                        <span class="font-semibold text-sm text-white truncate">${name}</span>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-lg bg-neon-cyan/20 text-neon-cyan text-xs font-bold shrink-0">${count}x Dipesan</span>
+                </div>
+            `).join('') || '<p class="text-xs text-slate-400">Belum ada data pesanan.</p>';
+
+            document.getElementById('leaderboard-categories').innerHTML = sortedCategories.map(([cat, count], idx) => `
+                <div class="flex items-center justify-between p-3.5 rounded-xl bg-slate-900/90 border border-white/15">
+                    <div class="flex items-center gap-3">
+                        <span class="w-7 h-7 rounded-lg bg-neon-blue text-white font-display font-extrabold text-xs flex items-center justify-center">#${idx + 1}</span>
+                        <span class="font-semibold text-sm text-white">${cat}</span>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 text-xs font-bold">${count} Transaksi</span>
+                </div>
+            `).join('') || '<p class="text-xs text-slate-400">Belum ada data kategori.</p>';
+        }
+
+        function renderPriceList() {
+            const tbody = document.getElementById('price-list-tbody');
+            if (!appState.priceList.length) {
+                tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400">Daftar harga belum diisi melalui Admin Panel.</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = appState.priceList.map(row => `
+                <tr class="hover:bg-white/5">
+                    <td class="py-3 px-4 font-mono font-bold text-xs text-neon-cyan">${row.code}</td>
+                    <td class="py-3 px-4 font-semibold text-white">${row.item}</td>
+                    <td class="py-3 px-4 text-slate-200">${row.member}</td>
+                    <td class="py-3 px-4 text-slate-200">${row.silver}</td>
+                    <td class="py-3 px-4 font-semibold text-neon-gold">${row.gold}</td>
+                    <td class="py-3 px-4 font-bold text-emerald-400">${row.vip}</td>
+                    <td class="py-3 px-4">
+                        <span class="px-2.5 py-1 rounded-full text-xs font-bold ${row.status === 'Gangguan' ? 'bg-rose-500/20 text-rose-300' : 'bg-emerald-500/20 text-emerald-300'}">${row.status}</span>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function renderPagesAndTestimonials() {
+            const tentangEl = document.getElementById('tentang-kami-content');
+            if (appState.pages.tentangKami && appState.pages.tentangKami.trim() !== '') {
+                tentangEl.innerHTML = `<p class="whitespace-pre-line text-slate-200">${appState.pages.tentangKami}</p>`;
+            } else {
+                tentangEl.innerHTML = `
+                    <div class="p-6 rounded-2xl bg-slate-950/60 border border-dashed border-neon-cyan/40 text-center space-y-2">
+                        <p class="font-semibold text-white">Halaman "Tentang Kami" Belum Diisi</p>
+                        <p class="text-xs text-cyan-200/70">Silakan masuk ke <strong>Admin Panel &rarr; Tab 5</strong> untuk menuliskan profil layanan Anda.</p>
+                    </div>`;
+            }
+
+            const testiEl = document.getElementById('testimonials-list');
+            testiEl.innerHTML = appState.testimonials.map(t => `
+                <div class="p-4 rounded-xl bg-slate-950/60 border border-white/15">
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="font-bold text-sm text-white">${t.name}</span>
+                        <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-neon-cyan/20 text-neon-cyan">${t.role}</span>
+                    </div>
+                    <p class="text-xs text-slate-200 leading-relaxed">"${t.text}"</p>
+                </div>
+            `).join('');
+        }
+
+        function openLegalitas(type) {
+            navigateTo('legalitas');
+            const titleEl = document.getElementById('legalitas-title');
+            const contentEl = document.getElementById('legalitas-content');
+            const text = type === 'privasi' ? appState.pages.kebijakanPribadi : appState.pages.syaratKetentuan;
+            titleEl.textContent = type === 'privasi' ? "Kebijakan Pribadi" : "Syarat & Ketentuan";
+            contentEl.innerHTML = text && text.trim() !== ''
+                ? `<p class="whitespace-pre-line text-slate-200">${text}</p>`
+                : `<div class="p-6 rounded-2xl bg-slate-950/60 border border-dashed border-neon-cyan/40 text-center text-xs text-cyan-200/70">Aturan <strong>${titleEl.textContent}</strong> akan otomatis muncul di sini setelah diisi melalui Halaman Admin.</div>`;
+        }
+
+        // --- PEMESANAN KONSUMEN & KIRIM WA OTOMATIS KE 6281221413158 ---
+        function openQuickOrderModal(itemName = '', category = 'paket 1 (HEMAT - 20 detik)', price = 50000) {
+            document.getElementById('order-item-name').value = itemName;
+            const catSelect = document.getElementById('order-category');
+            if ([...catSelect.options].some(o => o.value === category)) {
+                catSelect.value = category;
+            }
+            document.getElementById('order-price').value = price;
+            document.getElementById('order-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeOrderModal() {
+            document.getElementById('order-modal').classList.add('hidden');
+        }
+
+        function submitConsumerOrder(e) {
+            e.preventDefault();
+            const name = document.getElementById('order-customer-name').value.trim();
+            const wa = document.getElementById('order-customer-wa').value.trim();
+            const category = document.getElementById('order-category').value;
+            const tier = document.getElementById('order-tier').value;
+            const item = document.getElementById('order-item-name').value.trim();
+            const price = parseInt(document.getElementById('order-price').value) || 0;
+
+            const newId = `TRX-${Math.floor(1000 + Math.random() * 9000)}`;
+            const nowStr = new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+
+            // 1. Simpan ke histori log transaksi & leaderboard
+            appState.transactions.unshift({
+                id: newId,
+                date: nowStr,
+                name,
+                wa,
+                item: `${item} (${tier})`,
+                category,
+                price,
+                status: 'Diproses'
+            });
+
+            // 2. Sinkronisasi ke daftar harga
+            if (!appState.priceList.some(p => p.item.toLowerCase() === item.toLowerCase())) {
+                appState.priceList.push({
+                    code: `ORD-${appState.priceList.length + 1}`,
+                    item,
+                    member: `Rp ${price.toLocaleString('id-ID')}`,
+                    silver: `Rp ${Math.round(price * 0.95).toLocaleString('id-ID')}`,
+                    gold: `Rp ${Math.round(price * 0.90).toLocaleString('id-ID')}`,
+                    vip: `Rp ${Math.round(price * 0.85).toLocaleString('id-ID')}`,
+                    status: 'Tersedia'
+                });
+            }
+
+            saveState();
+            renderTransactions();
+            renderLeaderboard();
+            renderPriceList();
+            closeOrderModal();
+
+            // 3. Format & kirim langsung ke WhatsApp Admin (6281221413158)
+            const adminWa = appState.settings.waNumber || "6281221413158";
+            const waText =
+`Assalamu'alaikum Admin, saya ingin memesan:
+
+Kode Transaksi: "${newId}"
+Produk: ${item}
+Kategori: ${category}
+Harga Promo: Rp ${price.toLocaleString('id-ID')}
+
+Mohon info proses selanjutnya. Terima kasih!`;
+
+            window.open(`https://wa.me/${adminWa}?text=${encodeURIComponent(waText)}`, '_blank');
+            showToast(`Pesanan ${newId} dicatat & diarahkan ke WhatsApp Admin!`);
+        }
+
+        function handleContactSubmit(e) {
+            e.preventDefault();
+            const name = document.getElementById('contact-name').value.trim();
+            const wa = document.getElementById('contact-wa').value.trim();
+            const msg = document.getElementById('contact-message').value.trim();
+            const adminWa = appState.settings.waNumber || "6281221413158";
+            const text = `Halo Admin ${appState.settings.siteName},\n\nNama: ${name}\nNo WA: ${wa}\nPesan/Kendala:\n${msg}`;
+            window.open(`https://wa.me/${adminWa}?text=${encodeURIComponent(text)}`, '_blank');
+            showToast("Mengarahkan pesan Anda ke WhatsApp Admin...");
+        }
+
+        // --- ADMIN PANEL ---
+        function openAdminModal() {
+            document.getElementById('admin-modal').classList.remove('hidden');
+            if (isAdminLoggedIn) populateAdminForms();
+            lucide.createIcons();
+        }
+
+        function closeAdminModal() {
+            document.getElementById('admin-modal').classList.add('hidden');
+        }
+
+        function handleAdminLogin(e) {
+            e.preventDefault();
+            const pass = document.getElementById('admin-password-input').value;
+            if (pass === 'admin123') {
+                isAdminLoggedIn = true;
+                document.getElementById('admin-login-screen').classList.add('hidden');
+                document.getElementById('admin-dashboard-screen').classList.remove('hidden');
+                document.getElementById('admin-dashboard-screen').classList.add('flex');
+                populateAdminForms();
+                showToast("Login Admin berhasil!");
+            } else {
+                showToast("Password salah! Gunakan 'admin123' untuk mode demo.", "error");
+            }
+        }
+
+        function switchAdminTab(tabName) {
+            document.querySelectorAll('.admin-panel').forEach(p => p.classList.add('hidden'));
+            document.getElementById(`admintab-${tabName}`).classList.remove('hidden');
+            document.querySelectorAll('.admin-tab-btn').forEach(btn => {
+                if (btn.dataset.admintab === tabName) {
+                    btn.className = "admin-tab-btn px-3.5 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white whitespace-nowrap";
+                } else {
+                    btn.className = "admin-tab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-700 hover:bg-slate-200 whitespace-nowrap";
+                }
+            });
+            lucide.createIcons();
+        }
+
+        function populateAdminForms() {
+            document.getElementById('adm-site-name').value = appState.settings.siteName;
+            document.getElementById('adm-site-tagline').value = appState.settings.siteTagline;
+            document.getElementById('adm-logo-url').value = appState.settings.logoUrl;
+            document.getElementById('adm-banner-duration').value = appState.settings.bannerDuration;
+            document.getElementById('adm-wa-number').value = appState.settings.waNumber;
+            document.getElementById('adm-fyp-title').value = appState.settings.fypTitle;
+            document.getElementById('adm-text-tentang').value = appState.pages.tentangKami;
+            document.getElementById('adm-text-privasi').value = appState.pages.kebijakanPribadi;
+            document.getElementById('adm-text-syarat').value = appState.pages.syaratKetentuan;
+            renderAdminLists();
+        }
+
+        function renderAdminLists() {
+            document.getElementById('adm-banner-list').innerHTML = appState.banners.map((b, i) => `
+                <div class="flex items-center justify-between p-2 bg-white rounded-lg border border-slate-200 text-xs">
+                    <span class="truncate font-medium">${b.title}</span>
+                    <button onclick="deleteBanner(${i})" class="text-rose-600 font-bold px-2">Hapus</button>
+                </div>`).join('');
+
+            document.getElementById('adm-fyp-list').innerHTML = appState.fypVideos.map((v, i) => `
+                <div class="flex items-center justify-between p-2 bg-white rounded-lg border border-slate-200 text-xs">
+                    <span class="truncate"><strong>${v.title}</strong> (${v.webName})</span>
+                    <button onclick="deleteFyp(${i})" class="text-rose-600 font-bold px-2">Hapus</button>
+                </div>`).join('');
+
+            document.getElementById('adm-cat-list').innerHTML = appState.catalogItems.map((c, i) => `
+                <div class="flex items-center justify-between p-2 bg-white rounded-lg border border-slate-200 text-xs">
+                    <span class="truncate">[${c.category}] ${c.title}</span>
+                    <button onclick="deleteCatalog(${i})" class="text-rose-600 font-bold px-2">Hapus</button>
+                </div>`).join('');
+
+            document.getElementById('adm-gal-list').innerHTML = appState.galleryVideos.map((g, i) => `
+                <div class="flex items-center justify-between p-2 bg-slate-50 rounded-lg border border-slate-200 text-xs">
+                    <span class="truncate font-medium">[${g.categoryDur || 'HEMAT'}] ${g.title} (Rp ${g.promoPrice})</span>
+                    <button onclick="deleteGallery(${i})" class="text-rose-600 font-bold px-2">Hapus</button>
+                </div>`).join('');
+
+            document.getElementById('adm-price-list').innerHTML = appState.priceList.map((p, i) => `
+                <div class="flex items-center justify-between p-2 bg-slate-50 rounded-lg border border-slate-200 text-xs">
+                    <span><strong>${p.code}</strong> - ${p.item}</span>
+                    <button onclick="deletePrice(${i})" class="text-rose-600 font-bold px-2">Hapus</button>
+                </div>`).join('');
+
+            document.getElementById('adm-trx-list').innerHTML = appState.transactions.map((t, i) => `
+                <div class="flex items-center justify-between p-2.5 bg-slate-50 rounded-lg border border-slate-200 text-xs">
+                    <span><strong>${t.id}</strong> - ${t.name} (${t.item})</span>
+                    <select onchange="updateTrxStatus(${i}, this.value)" class="px-2 py-1 rounded border border-slate-300 bg-white font-semibold">
+                        <option value="Diproses" ${t.status === 'Diproses' ? 'selected' : ''}>Diproses</option>
+                        <option value="Selesai" ${t.status === 'Selesai' ? 'selected' : ''}>Selesai</option>
+                        <option value="Dibatalkan" ${t.status === 'Dibatalkan' ? 'selected' : ''}>Dibatalkan</option>
+                    </select>
+                </div>`).join('');
+        }
+
+        function saveGeneralSettings() {
+            appState.settings.siteName = document.getElementById('adm-site-name').value || "VidioHub Digital";
+            appState.settings.siteTagline = document.getElementById('adm-site-tagline').value;
+            appState.settings.logoUrl = document.getElementById('adm-logo-url').value;
+            appState.settings.bannerDuration = parseInt(document.getElementById('adm-banner-duration').value) || 5;
+            appState.settings.waNumber = document.getElementById('adm-wa-number').value || "6281221413158";
+            appState.settings.fypTitle = document.getElementById('adm-fyp-title').value;
+            saveState(); applyHeaderSettings(); resetBannerAutoplay();
+            showToast("Pengaturan umum diperbarui!");
+        }
+
+        function addBannerItem() {
+            const title = document.getElementById('adm-banner-title').value.trim();
+            const subtitle = document.getElementById('adm-banner-sub').value.trim();
+            const image = document.getElementById('adm-banner-img').value.trim() || "https://images.unsplash.com/photo-1536240478700-b869070f9279?auto=format&fit=crop&w=1400&q=80";
+            if (!title) return showToast("Judul banner wajib diisi!", "error");
+            appState.banners.push({ id: `b${Date.now()}`, title, subtitle, image, badge: "BARU" });
+            saveState(); renderBannerSlider(); renderAdminLists();
+            showToast("Slide banner ditambahkan!");
+        }
+        function deleteBanner(idx) {
+            if (appState.banners.length <= 1) return showToast("Minimal harus ada 1 banner!", "error");
+            appState.banners.splice(idx, 1); saveState(); renderBannerSlider(); renderAdminLists();
+        }
+        function addFypItem() {
+            const title = document.getElementById('adm-fyp-vtitle').value.trim();
+            const webName = document.getElementById('adm-fyp-vweb').value.trim() || appState.settings.siteName;
+            const thumb = document.getElementById('adm-fyp-vthumb').value.trim() || "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=500&q=80";
+            if (!title) return showToast("Judul video wajib diisi!", "error");
+            appState.fypVideos.unshift({ id: `f${Date.now()}`, title, webName, thumb });
+            saveState(); renderFypGrid(); renderAdminLists(); showToast("Video FYP ditambahkan!");
+        }
+        function deleteFyp(idx) { appState.fypVideos.splice(idx, 1); saveState(); renderFypGrid(); renderAdminLists(); }
+        function addCatalogItem() {
+            const title = document.getElementById('adm-cat-title').value.trim();
+            const category = document.getElementById('adm-cat-type').value;
+            const price = parseInt(document.getElementById('adm-cat-price').value) || 50000;
+            const thumb = document.getElementById('adm-cat-thumb').value.trim() || "https://images.unsplash.com/photo-1611162617474-5b21e879e113?auto=format&fit=crop&w=500&q=80";
+            if (!title) return showToast("Nama produk wajib diisi!", "error");
+            appState.catalogItems.unshift({ id: `c${Date.now()}`, title, category, price, thumb });
+            saveState(); renderCatalogGrid(); renderAdminLists(); showToast("Item katalog ditambahkan!");
+        }
+        function deleteCatalog(idx) { appState.catalogItems.splice(idx, 1); saveState(); renderCatalogGrid(); renderAdminLists(); }
+        function addGalleryItem() {
+            const title = document.getElementById('adm-gal-title').value.trim();
+            const videoUrl = document.getElementById('adm-gal-url').value.trim() || "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4";
+            const catDur = document.getElementById('adm-gal-cat').value;
+            const strikePrice = parseInt(document.getElementById('adm-gal-strike').value) || 85000;
+            const promoPrice = parseInt(document.getElementById('adm-gal-promo').value) || 50000;
+            const howToOrder = document.getElementById('adm-gal-order').value.trim() || "Klik tombol Pesan Video Ini via WA untuk konfirmasi langsung ke Admin.";
+            if (!title) return showToast("Nama video galeri wajib diisi!", "error");
+            const meta = catDur === 'STANDAR'
+                ? { dur: '30 detik', clip: 30, pkg: 'paket 2 (STANDAR - 30 detik)' }
+                : (catDur === 'PREMIUM' ? { dur: '1 menit', clip: 60, pkg: 'paket 3 (PREMIUM - 1 menit)' } : { dur: '20 detik', clip: 20, pkg: 'paket 1 (HEMAT - 20 detik)' });
+            appState.galleryVideos.unshift({
+                id: `g${Date.now()}`, title, videoUrl, categoryDur: catDur, durationLabel: meta.dur, clipSeconds: meta.clip, orderCategory: meta.pkg, strikePrice, promoPrice, howToOrder
+            });
+            saveState(); renderGalleryGrid(); renderAdminLists(); showToast("Video berhasil ditambahkan ke Galeri!");
+        }
+        function deleteGallery(idx) { appState.galleryVideos.splice(idx, 1); saveState(); renderGalleryGrid(); renderAdminLists(); }
+        function addPriceRow() {
+            const code = document.getElementById('adm-pr-code').value.trim();
+            const item = document.getElementById('adm-pr-item').value.trim();
+            if (!code || !item) return showToast("Code dan Item wajib diisi!", "error");
+            appState.priceList.push({
+                code, item,
+                member: document.getElementById('adm-pr-member').value.trim(),
+                silver: document.getElementById('adm-pr-silver').value.trim(),
+                gold: document.getElementById('adm-pr-gold').value.trim(),
+                vip: document.getElementById('adm-pr-vip').value.trim(),
+                status: document.getElementById('adm-pr-status').value
+            });
+            saveState(); renderPriceList(); renderAdminLists(); showToast("Baris daftar harga ditambahkan!");
+        }
+        function deletePrice(idx) { appState.priceList.splice(idx, 1); saveState(); renderPriceList(); renderAdminLists(); }
+        function savePagesContent() {
+            appState.pages.tentangKami = document.getElementById('adm-text-tentang').value;
+            appState.pages.kebijakanPribadi = document.getElementById('adm-text-privasi').value;
+            appState.pages.syaratKetentuan = document.getElementById('adm-text-syarat').value;
+            saveState(); renderPagesAndTestimonials(); showToast("Konten halaman & legalitas disimpan!");
+        }
+        function updateTrxStatus(idx, newStatus) {
+            appState.transactions[idx].status = newStatus; saveState(); renderTransactions();
+            showToast(`Status transaksi diperbarui menjadi ${newStatus}`);
+        }
+        function copyCodeBlock(elementId) {
+            const text = document.getElementById(elementId).innerText;
+            const textarea = document.createElement('textarea');
+            textarea.value = text; document.body.appendChild(textarea); textarea.select();
+            document.execCommand('copy'); document.body.removeChild(textarea);
+            showToast("Skrip berhasil disalin!");
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            initStarfield();
+            startLiveClock();
+            applyHeaderSettings();
+            renderBannerSlider();
+            renderFypGrid();
+            renderCatalogGrid();
+            renderGalleryGrid();
+            renderTransactions();
+            renderLeaderboard();
+            renderPriceList();
+            renderPagesAndTestimonials();
+            lucide.createIcons();
+        });
+    </script>
+</body>
+</html>
