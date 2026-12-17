@@ -1333,58 +1333,75 @@ compatibility_date = "2026-01-01"
             lucide.createIcons();
         }
 
+
+        
+
         // --- GALERI 4x4 (HEMAT 20s, STANDAR 30s, PREMIUM 1m) ---
         function filterGalleryDuration(dur) {
-            currentGalDuration = dur;
-            document.querySelectorAll('.gal-filter-btn').forEach(btn => {
-                if (btn.dataset.galdur === dur) {
-                    btn.className = "gal-filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-neon-cyan text-slate-950 shadow-[0_0_15px_rgba(0,240,255,0.45)] transition-all";
-                } else {
-                    btn.className = "gal-filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-900/80 text-slate-200 border border-white/25 hover:border-neon-cyan transition-all";
-                }
-            });
-            renderGalleryGrid();
+    currentGalDuration = dur;
+    document.querySelectorAll('.gal-filter-btn').forEach(btn => {
+        if (btn.dataset.galdur === dur) {
+            btn.className = "gal-filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-neon-cyan text-slate-950 shadow-[0_0_15px_rgba(0,240,255,0.45)] transition-all";
+        } else {
+            btn.className = "gal-filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-900/80 text-slate-200 border border-white/25 hover:border-neon-cyan transition-all";
         }
+    });
+    renderGalleryGrid();
+}
 
-        function renderGalleryGrid() {
-            const grid = document.getElementById('gallery-grid');
-            const filtered = currentGalDuration === 'Semua'
-                ? appState.galleryVideos.slice(0, 16)
-                : appState.galleryVideos.filter(v => (v.categoryDur || 'HEMAT') === currentGalDuration).slice(0, 16);
+function renderGalleryGrid() {
+    const grid = document.getElementById('gallery-grid');
+    const filtered = currentGalDuration === 'Semua'
+        ? appState.galleryVideos.slice(0, 16)
+        : appState.galleryVideos.filter(v => (v.categoryDur || 'HEMAT') === currentGalDuration).slice(0, 16);
 
-            if (!filtered.length) {
-                grid.innerHTML = `<div class="col-span-full text-center py-12 glass-panel rounded-2xl text-cyan-200 text-sm">Belum ada video untuk kategori <strong>${currentGalDuration}</strong>.</div>`;
-                return;
-            }
+    if (!filtered.length) {
+        grid.innerHTML = `<div class="col-span-full text-center py-12 glass-panel rounded-2xl text-cyan-200 text-sm">Belum ada video untuk kategori <strong>${currentGalDuration}</strong>.</div>`;
+        return;
+    }
 
-            grid.innerHTML = filtered.map(v => {
-                const cat = v.categoryDur || 'HEMAT';
-                const cardClass = cat === 'STANDAR' ? 'neon-card-gold' : (cat === 'PREMIUM' ? 'neon-card-cyan' : 'neon-card-red');
-                const badgeColor = cat === 'STANDAR' ? 'bg-neon-gold text-slate-950' : (cat === 'PREMIUM' ? 'bg-neon-cyan text-slate-950' : 'bg-neon-red text-white');
-                const clipLimit = v.clipSeconds || 20;
+    grid.innerHTML = filtered.map(v => {
+        const cat = v.categoryDur || 'HEMAT';
+        const cardClass = cat === 'STANDAR' ? 'neon-card-gold' : (cat === 'PREMIUM' ? 'neon-card-cyan' : 'neon-card-red');
+        const badgeColor = cat === 'STANDAR' ? 'bg-neon-gold text-slate-950' : (cat === 'PREMIUM' ? 'bg-neon-cyan text-slate-950' : 'bg-neon-red text-white');
+        const clipLimit = v.clipSeconds || 20;
 
-                return `
-                    <div onclick="openVideoPresentation('${v.id}')" class="cursor-pointer ${cardClass} rounded-2xl overflow-hidden flex flex-col group">
-                        <div class="aspect-video bg-black relative overflow-hidden">
-                            <video src="${v.videoUrl}" muted loop playsinline onmouseover="this.play()" onmouseout="this.pause(); this.currentTime=0;" ontimeupdate="if(this.currentTime >= ${clipLimit}) this.currentTime = 0;" class="w-full h-full object-cover opacity-90 group-hover:opacity-100 transition-opacity"></video>
-                            <div class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-md ${badgeColor} text-[10px] font-extrabold flex items-center gap-1 shadow">
-                                <span>${cat} • ${v.durationLabel || '20 detik'}</span>
-                            </div>
-                            <div class="absolute bottom-2.5 right-2.5 px-2 py-0.5 rounded bg-black/75 border border-white/20 text-white text-[10px] font-semibold">
-                                Klik Presentasi
-                            </div>
-                        </div>
-                        <div class="p-3.5 text-white flex-grow flex flex-col justify-between">
-                            <h3 class="font-display font-bold text-sm line-clamp-1 group-hover:text-neon-cyan transition-colors">${v.title}</h3>
-                            <div class="mt-2 flex items-baseline justify-between">
-                                <span class="text-xs text-slate-400 line-through">Rp ${Number(v.strikePrice).toLocaleString('id-ID')}</span>
-                                <span class="font-display font-extrabold text-sm text-neon-gold">Rp ${Number(v.promoPrice).toLocaleString('id-ID')}</span>
-                            </div>
-                        </div>
+        // Bersihkan %22 di akhir & ambil src jika user paste tag <iframe> utuh
+        let rawUrl = (v.videoUrl || '').trim();
+        const srcMatch = rawUrl.match(/src=["']([^"']+)["']/i);
+        if (srcMatch && srcMatch[1]) rawUrl = srcMatch[1].trim();
+        rawUrl = rawUrl.replace(/%22$/i, '');
+
+        const isEmbed = /(tiktok\.com\/|facebook\.com\/plugins\/video\.php|fb\.watch|youtube\.com\/|youtu\.be\/)/i.test(rawUrl);
+        const mediaEl = isEmbed
+            ? `<iframe src="${rawUrl}" class="w-full h-full pointer-events-none border-0" scrolling="no" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share" allowfullscreen loading="lazy"></iframe>`
+            : `<video src="${rawUrl}" muted loop playsinline onmouseover="this.play().catch(()=>{})" onmouseout="this.pause(); this.currentTime=0;" ontimeupdate="if(this.currentTime >= ${clipLimit}) this.currentTime = 0;" class="w-full h-full object-cover opacity-90 group-hover:opacity-100 transition-opacity"></video>`;
+
+        return `
+            <div onclick="openVideoPresentation('${v.id}')" class="cursor-pointer ${cardClass} rounded-2xl overflow-hidden flex flex-col group">
+                <div class="aspect-video bg-black relative overflow-hidden">
+                    ${mediaEl}
+                    <div class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-md ${badgeColor} text-[10px] font-extrabold flex items-center gap-1 shadow z-10">
+                        <span>${cat} • ${v.durationLabel || '20 detik'}</span>
                     </div>
-                `;
-            }).join('');
-        }
+                    <div class="absolute bottom-2.5 right-2.5 px-2 py-0.5 rounded bg-black/75 border border-white/20 text-white text-[10px] font-semibold z-10">
+                        Klik Presentasi
+                    </div>
+                </div>
+                <div class="p-3.5 text-white flex-grow flex flex-col justify-between">
+                    <h3 class="font-display font-bold text-sm line-clamp-1 group-hover:text-neon-cyan transition-colors">${v.title}</h3>
+                    <div class="mt-2 flex items-baseline justify-between">
+                        <span class="text-xs text-slate-400 line-through">Rp ${Number(v.strikePrice).toLocaleString('id-ID')}</span>
+                        <span class="font-display font-extrabold text-sm text-neon-gold">Rp ${Number(v.promoPrice).toLocaleString('id-ID')}</span>
+                    </div>
+                </div>
+            </div>
+        `;
+    }).join('');
+}
+
+
+        
 
         function openVideoPresentation(videoId) {
             const video = appState.galleryVideos.find(v => v.id === videoId);
