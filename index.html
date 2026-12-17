@@ -1453,7 +1453,18 @@ function openVideoPresentation(videoId) {
     document.getElementById('video-presentation-modal').classList.remove('hidden');
     lucide.createIcons();
 }
-
+        function closeVideoPresentation() {
+    const modal = document.getElementById('video-presentation-modal');
+    if (modal) {
+        modal.classList.add('hidden');
+    }
+    const container = document.getElementById('pres-video-container');
+    if (container) {
+        container.innerHTML = '';
+    }
+}
+window.closeVideoPresentation = closeVideoPresentation;
+        
         // --- TRANSAKSI, LEADERBOARD, DAFTAR HARGA, LEGALITAS ---
         function renderTransactions() {
             const tbody = document.getElementById('transactions-table-body');
