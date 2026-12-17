@@ -1337,7 +1337,31 @@ compatibility_date = "2026-01-01"
         
 
         // --- GALERI 4x4 (HEMAT 20s, STANDAR 30s, PREMIUM 1m) ---
-        function filterGalleryDuration(dur) {
+        // Helper: Bersihkan URL, ekstrak src jika user copy tag <iframe> utuh, & hapus %22 di akhir
+function normalizeMediaUrl(rawUrl) {
+    if (!rawUrl) return "";
+    let clean = rawUrl.trim();
+    const iframeMatch = clean.match(/src=["']([^"']+)["']/i);
+    if (iframeMatch && iframeMatch[1]) {
+        clean = iframeMatch[1].trim();
+    }
+    return clean.replace(/%22$/i, "");
+}
+
+function isEmbedPlayerUrl(url) {
+    return /(tiktok\.com\/(player\/v1\/|embed\/|@[^/]+\/video\/)|facebook\.com\/plugins\/video\.php|fb\.watch|youtube\.com\/(embed\/|watch\?v=)|youtu\.be\/)/i.test(url);
+}
+
+function toEmbedSrc(url) {
+    const clean = normalizeMediaUrl(url);
+    const ytWatch = clean.match(/youtube\.com\/watch\?v=([^&]+)/i);
+    if (ytWatch && ytWatch[1]) return `https://www.youtube.com/embed/${ytWatch[1]}`;
+    const ytShort = clean.match(/youtu\.be\/([^?&]+)/i);
+    if (ytShort && ytShort[1]) return `https://www.youtube.com/embed/${ytShort[1]}`;
+    return clean;
+}
+
+function filterGalleryDuration(dur) {
     currentGalDuration = dur;
     document.querySelectorAll('.gal-filter-btn').forEach(btn => {
         if (btn.dataset.galdur === dur) {
@@ -1365,26 +1389,23 @@ function renderGalleryGrid() {
         const cardClass = cat === 'STANDAR' ? 'neon-card-gold' : (cat === 'PREMIUM' ? 'neon-card-cyan' : 'neon-card-red');
         const badgeColor = cat === 'STANDAR' ? 'bg-neon-gold text-slate-950' : (cat === 'PREMIUM' ? 'bg-neon-cyan text-slate-950' : 'bg-neon-red text-white');
         const clipLimit = v.clipSeconds || 20;
+        const cleanUrl = normalizeMediaUrl(v.videoUrl);
+        const embedSrc = toEmbedSrc(cleanUrl);
+        const useIframe = isEmbedPlayerUrl(cleanUrl);
 
-        // Bersihkan %22 di akhir & ambil src jika user paste tag <iframe> utuh
-        let rawUrl = (v.videoUrl || '').trim();
-        const srcMatch = rawUrl.match(/src=["']([^"']+)["']/i);
-        if (srcMatch && srcMatch[1]) rawUrl = srcMatch[1].trim();
-        rawUrl = rawUrl.replace(/%22$/i, '');
-
-        const isEmbed = /(tiktok\.com\/|facebook\.com\/plugins\/video\.php|fb\.watch|youtube\.com\/|youtu\.be\/)/i.test(rawUrl);
-        const mediaEl = isEmbed
-            ? `<iframe src="${rawUrl}" class="w-full h-full pointer-events-none border-0" scrolling="no" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share" allowfullscreen loading="lazy"></iframe>`
-            : `<video src="${rawUrl}" muted loop playsinline onmouseover="this.play().catch(()=>{})" onmouseout="this.pause(); this.currentTime=0;" ontimeupdate="if(this.currentTime >= ${clipLimit}) this.currentTime = 0;" class="w-full h-full object-cover opacity-90 group-hover:opacity-100 transition-opacity"></video>`;
+        // Gunakan <iframe> untuk TikTok / Facebook / YouTube, dan <video> untuk file .mp4 langsung
+        const mediaHtml = useIframe
+            ? `<iframe src="${embedSrc}" class="w-full h-full pointer-events-none border-0" scrolling="no" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share" allowfullscreen loading="lazy"></iframe>`
+            : `<video src="${cleanUrl}" muted loop playsinline onmouseover="this.play().catch(()=>{})" onmouseout="this.pause(); this.currentTime=0;" ontimeupdate="if(this.currentTime >= ${clipLimit}) this.currentTime = 0;" class="w-full h-full object-cover opacity-90 group-hover:opacity-100 transition-opacity"></video>`;
 
         return `
             <div onclick="openVideoPresentation('${v.id}')" class="cursor-pointer ${cardClass} rounded-2xl overflow-hidden flex flex-col group">
                 <div class="aspect-video bg-black relative overflow-hidden">
-                    ${mediaEl}
+                    ${mediaHtml}
                     <div class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-md ${badgeColor} text-[10px] font-extrabold flex items-center gap-1 shadow z-10">
                         <span>${cat} • ${v.durationLabel || '20 detik'}</span>
                     </div>
-                    <div class="absolute bottom-2.5 right-2.5 px-2 py-0.5 rounded bg-black/75 border border-white/20 text-white text-[10px] font-semibold z-10">
+                    <div class="absolute bottom-2.5 right-2.5 px-2 py-0.5 rounded bg-black/80 border border-white/20 text-white text-[10px] font-semibold z-10">
                         Klik Presentasi
                     </div>
                 </div>
@@ -1400,43 +1421,38 @@ function renderGalleryGrid() {
     }).join('');
 }
 
+function openVideoPresentation(videoId) {
+    const video = appState.galleryVideos.find(v => v.id === videoId);
+    if (!video) return;
 
-        
+    const cleanUrl = normalizeMediaUrl(video.videoUrl);
+    const embedSrc = toEmbedSrc(cleanUrl);
+    const catLabel = `${video.categoryDur || 'HEMAT'} • ${video.durationLabel || '20 detik'}`;
 
-        function openVideoPresentation(videoId) {
-            const video = appState.galleryVideos.find(v => v.id === videoId);
-            if (!video) return;
+    document.getElementById('pres-title').textContent = video.title;
+    document.getElementById('pres-duration-badge').textContent = catLabel;
+    document.getElementById('pres-duration-text').innerHTML = `<i data-lucide="clock" class="w-4 h-4 text-neon-cyan"></i> <span>Kategori & Durasi: <strong>${catLabel}</strong></span>`;
+    document.getElementById('pres-promo-price').textContent = `Rp ${Number(video.promoPrice).toLocaleString('id-ID')}`;
+    document.getElementById('pres-strike-price').textContent = `Rp ${Number(video.strikePrice).toLocaleString('id-ID')}`;
+    document.getElementById('pres-how-to-order').textContent = video.howToOrder;
 
-            const catLabel = `${video.categoryDur || 'HEMAT'} • ${video.durationLabel || '20 detik'}`;
-            document.getElementById('pres-title').textContent = video.title;
-            document.getElementById('pres-duration-badge').textContent = catLabel;
-            document.getElementById('pres-duration-text').innerHTML = `<i data-lucide="clock" class="w-4 h-4 text-neon-cyan"></i> <span>Kategori & Durasi: <strong>${catLabel}</strong></span>`;
-            document.getElementById('pres-promo-price').textContent = `Rp ${Number(video.promoPrice).toLocaleString('id-ID')}`;
-            document.getElementById('pres-strike-price').textContent = `Rp ${Number(video.strikePrice).toLocaleString('id-ID')}`;
-            document.getElementById('pres-how-to-order').textContent = video.howToOrder;
+    const container = document.getElementById('pres-video-container');
+    if (isEmbedPlayerUrl(cleanUrl)) {
+        container.innerHTML = `<iframe src="${embedSrc}" class="w-full h-full border-0" scrolling="no" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share; fullscreen" allowfullscreen></iframe>`;
+    } else {
+        container.innerHTML = `<video src="${cleanUrl}" controls autoplay playsinline class="w-full h-full object-contain bg-black"></video>`;
+    }
 
-            const container = document.getElementById('pres-video-container');
-            if (video.videoUrl.includes('youtube.com') || video.videoUrl.includes('youtu.be')) {
-                container.innerHTML = `<iframe src="${video.videoUrl}" class="w-full h-full" frameborder="0" allowfullscreen></iframe>`;
-            } else {
-                container.innerHTML = `<video src="${video.videoUrl}" controls autoplay playsinline class="w-full h-full object-contain bg-black"></video>`;
-            }
+    const orderBtn = document.getElementById('pres-order-btn');
+    const pkgCat = video.orderCategory || `paket 1 (${video.categoryDur || 'HEMAT'} - ${video.durationLabel || '20 detik'})`;
+    orderBtn.onclick = () => {
+        closeVideoPresentation();
+        openQuickOrderModal(video.title, pkgCat, video.promoPrice);
+    };
 
-            const orderBtn = document.getElementById('pres-order-btn');
-            const pkgCat = video.orderCategory || `paket 1 (${video.categoryDur || 'HEMAT'} - ${video.durationLabel || '20 detik'})`;
-            orderBtn.onclick = () => {
-                closeVideoPresentation();
-                openQuickOrderModal(video.title, pkgCat, video.promoPrice);
-            };
-
-            document.getElementById('video-presentation-modal').classList.remove('hidden');
-            lucide.createIcons();
-        }
-
-        function closeVideoPresentation() {
-            document.getElementById('video-presentation-modal').classList.add('hidden');
-            document.getElementById('pres-video-container').innerHTML = '';
-        }
+    document.getElementById('video-presentation-modal').classList.remove('hidden');
+    lucide.createIcons();
+}
 
         // --- TRANSAKSI, LEADERBOARD, DAFTAR HARGA, LEGALITAS ---
         function renderTransactions() {
