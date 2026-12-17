@@ -1207,8 +1207,8 @@ compatibility_date = "2026-01-01"
     if (currentBannerIdx >= banners.length) currentBannerIdx = 0;
 
     track.innerHTML = banners.map(b => `
-        <div class="w-full shrink-0 relative h-56 sm:h-72 md:h-96 bg-slate-950">
-            <img src="${b.image}" alt="${b.title || 'Banner'}" onerror="this.src='https://placehold.co/1200x450/09102e/00f0ff?text=Banner'" class="w-full h-full object-cover">
+        <div class="w-full shrink-0 relative aspect-[2048/768] min-h-[160px] bg-slate-950">
+            <img src="${b.image}" alt="${b.title || 'Banner'}" onerror="this.src='https://placehold.co/2048x768/09102e/00f0ff?text=Banner'" class="w-full h-full object-cover">
         </div>
     `).join('');
 
